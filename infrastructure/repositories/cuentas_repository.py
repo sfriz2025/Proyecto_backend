@@ -1,9 +1,14 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from domain.cuentas_domain import Cuenta
 from infrastructure.mappers.cuenta_mapper import cuenta_a_dominio, cuenta_a_modelo
-from infrastructure.models import CuentaModel
+from infrastructure.models import (
+    CuentaModel,
+    RecuperacionContrasenaModel,
+    RefreshSessionModel,
+    UsuarioModel,
+)
 
 
 class CuentaSQLRepository:
@@ -50,8 +55,24 @@ class CuentaSQLRepository:
         modelo = self.db.get(CuentaModel, cuenta_id)
         if modelo is None:
             return False
-        self.db.delete(modelo)
         try:
+            usuario = self.db.scalar(
+                select(UsuarioModel).where(UsuarioModel.cuenta_id == cuenta_id)
+            )
+            if usuario is not None:
+                self.db.execute(
+                    delete(RefreshSessionModel).where(
+                        RefreshSessionModel.usuario_id == usuario.id
+                    )
+                )
+                self.db.execute(
+                    delete(RecuperacionContrasenaModel).where(
+                        RecuperacionContrasenaModel.usuario_id == usuario.id
+                    )
+                )
+                self.db.delete(usuario)
+                self.db.flush()
+            self.db.delete(modelo)
             self.db.commit()
         except Exception:
             self.db.rollback()

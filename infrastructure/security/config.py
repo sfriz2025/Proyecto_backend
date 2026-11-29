@@ -6,9 +6,32 @@ load_dotenv()
 
 JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
 ACCESS_TOKEN_MINUTOS = int(os.getenv("ACCESS_TOKEN_MINUTOS", "15"))
+REFRESH_TOKEN_DIAS = int(os.getenv("REFRESH_TOKEN_DIAS", "7"))
+RECUPERACION_TOKEN_MINUTOS = int(os.getenv("RECUPERACION_TOKEN_MINUTOS", "20"))
+LOGIN_MAX_INTENTOS = int(os.getenv("LOGIN_MAX_INTENTOS", "5"))
+LOGIN_BLOQUEO_MINUTOS = int(os.getenv("LOGIN_BLOQUEO_MINUTOS", "15"))
+REFRESH_COOKIE_SECURE = os.getenv("REFRESH_COOKIE_SECURE", "false").lower() == "true"
+SMTP_HOST = os.getenv("SMTP_HOST", "localhost")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "1025"))
+SMTP_FROM = os.getenv("SMTP_FROM", "no-reply@foodcart.local")
+PASSWORD_RESET_URL = os.getenv(
+    "PASSWORD_RESET_URL", "http://localhost:3000/reset-password"
+)
 
-if not JWT_SECRET:
-    raise RuntimeError("Falta configurar JWT_SECRET en el entorno.")
+if len(JWT_SECRET) < 32:
+    raise RuntimeError("JWT_SECRET debe tener al menos 32 caracteres y configurarse en el entorno.")
 
-if ACCESS_TOKEN_MINUTOS <= 0:
-    raise ValueError("ACCESS_TOKEN_MINUTOS debe ser mayor que cero.")
+if min(
+    ACCESS_TOKEN_MINUTOS,
+    REFRESH_TOKEN_DIAS,
+    RECUPERACION_TOKEN_MINUTOS,
+    LOGIN_MAX_INTENTOS,
+    LOGIN_BLOQUEO_MINUTOS,
+) <= 0:
+    raise ValueError("Los tiempos y límites de autenticación deben ser mayores que cero.")
+
+CORS_ORIGINS = [
+    origen.strip()
+    for origen in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if origen.strip()
+]
