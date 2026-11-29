@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from core.errors import registrar_manejadores
-from presentation.routers import Platillos, Producto, cuentas, pedidos
+from presentation.routers import Platillos, Producto, auth, cuentas, pedidos
+from infrastructure.security.config import CORS_ORIGINS
 
 app = FastAPI(
     title="FoodCart API",
@@ -12,9 +14,18 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
 registrar_manejadores(app)
 
 app.include_router(Platillos.router)
 app.include_router(Producto.router)
 app.include_router(cuentas.router)
 app.include_router(pedidos.router)
+app.include_router(auth.router)

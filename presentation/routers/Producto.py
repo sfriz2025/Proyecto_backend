@@ -8,11 +8,16 @@ from domain.productos_domain import Unidad
 from presentation.schemas.producto_shemas import ProductoCreate, ProductoResponse
 from application.services.dtos.productos_query_dto import ProductoQuery
 from application.services.productos_service import ProductoService, get_producto_service
+from presentation.dependencies import UsuarioActual, requiere_rol
 
 router = APIRouter(tags=["Productos"])
 
 R404 = {404: {"model": ErrorResponse, "description": "El recurso no existe"}}
 R422 = {422: {"model": ErrorResponse, "description": "Datos inválidos"}}
+RAUTH = {
+    401: {"model": ErrorResponse, "description": "Autenticación requerida"},
+    403: {"model": ErrorResponse, "description": "Se requiere rol admin"},
+}
 
 
 @router.get(
@@ -41,12 +46,13 @@ def listar_productos(
     response_model=ProductoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Agregar producto a un platillo",
-    responses={**R404, **R422},
+    responses={**RAUTH, **R404, **R422},
 )
 def crear_producto(
     datos: ProductoCreate,
     platillo_id: int = Path(..., ge=1),
     service: ProductoService = Depends(get_producto_service),
+    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     return service.crear(platillo_id, datos)
 
@@ -56,11 +62,12 @@ def crear_producto(
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     summary="Eliminar producto",
-    responses=R404,
+    responses={**RAUTH, **R404},
 )
 def eliminar_producto(
     producto_id: int = Path(..., ge=1),
     service: ProductoService = Depends(get_producto_service),
+    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     service.eliminar(producto_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
