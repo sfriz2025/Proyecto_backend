@@ -108,6 +108,18 @@ classDiagram
 
 Con la aplicación activa, Swagger UI está en `/docs`, ReDoc en `/redoc` y el esquema OpenAPI en `/openapi.json`. Los routers documentan parámetros, modelos, códigos de error y ejemplos de datos en los schemas.
 
+### Autenticación y permisos
+
+La autenticación está disponible en `/auth/registro`, `/auth/login`, `/auth/me`, `/auth/refresh`, `/auth/logout`, `/auth/recuperar` y `/auth/restablecer`. El access JWT se envía como `Authorization: Bearer <token>`; el refresh es opaco, se guarda como hash en PostgreSQL y se entrega en una cookie `HttpOnly`, `SameSite=Strict`. Cada renovación rota el token; reutilizar uno anterior revoca su familia. Al cerrar sesión se revoca el refresh y el access ya emitido vence como máximo en 15 minutos.
+
+Las cuentas nuevas reciben el rol `cliente`; nunca pueden elegir su rol desde el registro. Para promover una cuenta existente a administradora, tras aplicar las migraciones y registrarla, ejecuta `python -m seeders.promover_admin correo@ejemplo.cl`. El rol `admin` puede modificar cuentas, platillos y productos. Un cliente solo puede consultar/modificar su propia cuenta y sus pedidos.
+
+La recuperación responde con el mismo mensaje aunque el correo no exista. En desarrollo, Mailpit recibe los correos en `http://localhost:8025`; el enlace lleva un JWT de propósito exclusivo, vence a los 20 minutos y se consume una sola vez. El restablecimiento invalida refresh activos y access JWT anteriores. El servicio limita a una solicitud de recuperación por correo cada minuto.
+
+Configura `JWT_SECRET` en `.env` con un secreto aleatorio de al menos 32 caracteres; no uses el valor de ejemplo en un despliegue. En desarrollo `REFRESH_COOKIE_SECURE=false` permite probar sobre HTTP local; en HTTPS debe ser `true`. `CORS_ORIGINS` debe enumerar explícitamente los orígenes que usarán cookies.
+
+La API en Compose aplica `alembic upgrade head` al iniciar. Para levantar el entorno: `docker compose up --build -d`; los datos de PostgreSQL persisten en el volumen `pgdata` y Mailpit solo expone sus puertos en localhost.
+
 ## Pruebas manuales
 
 Abre `tests_manual/foodcart.http` en REST Client de VS Code y ejecuta las solicitudes en orden; la colección Postman está en `tests_manual/collection.json`. Registra el resultado real tras ejecutar cada caso; la columna “Obtenido” queda pendiente de ejecución y no se completa con resultados supuestos.
