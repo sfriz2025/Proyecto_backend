@@ -27,6 +27,7 @@ R403 = {403: {"model": ErrorResponse, "description": "Permiso insuficiente"}}
     "",
     response_model=Pagina[CuentaResponse],
     summary="Listar cuentas",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Filtra por texto en el nombre del titular, ordena y pagina (en ese orden).",
     responses={**R401, **R403, **R422},
 )
@@ -37,7 +38,6 @@ def listar_cuentas(
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
     service: CuentaService = Depends(get_cuenta_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     return service.listar(CuentaQuery(nombre, ordenar_por, direccion, pagina, limite))
 
@@ -47,13 +47,13 @@ def listar_cuentas(
     response_model=CuentaResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crear cuenta",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Crea una cuenta. El correo no puede repetirse.",
     responses={**R401, **R403, **R409, **R422},
 )
 def crear_cuenta(
     datos: CuentaCreate,
     service: CuentaService = Depends(get_cuenta_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     return service.crear(datos)
 
@@ -114,13 +114,13 @@ def actualizar_cuenta(
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     summary="Eliminar cuenta",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="No se puede eliminar una cuenta con pedidos activos (pendientes o confirmados).",
     responses={**R401, **R403, **R404, **R409},
 )
 def eliminar_cuenta(
     cuenta_id: int = Path(..., ge=1),
     service: CuentaService = Depends(get_cuenta_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     service.eliminar(cuenta_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

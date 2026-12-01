@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from core.errors import ErrorResponse
 from core.pagination import Pagina
-from presentation.dependencies import UsuarioActual, requiere_rol
+from presentation.dependencies import requiere_rol
 from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
 from application.services.dtos.platillos_query_dto import PlatilloQuery
 from application.services.platillos_services import PlatilloService, get_platillo_service
@@ -43,13 +43,13 @@ def listar_platillos(
     response_model=PlatilloResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crear platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Crea un platillo. El nombre no puede repetirse.",
     responses={**RAUTH, **R409, **R422},
 )
 def crear_platillo(
     datos: PlatilloCreate,
     service: PlatilloService = Depends(get_platillo_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     return service.crear(datos)
 
@@ -71,6 +71,7 @@ def obtener_platillo(
     "/{platillo_id}",
     response_model=PlatilloResponse,
     summary="Actualizar platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Actualiza solo los campos enviados.",
     responses={**RAUTH, **R404, **R409, **R422},
 )
@@ -78,7 +79,6 @@ def actualizar_platillo(
     datos: PlatilloUpdate,
     platillo_id: int = Path(..., ge=1),
     service: PlatilloService = Depends(get_platillo_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     return service.actualizar(platillo_id, datos)
 
@@ -88,13 +88,13 @@ def actualizar_platillo(
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     summary="Eliminar platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="No se puede eliminar un platillo con pedidos activos.",
     responses={**RAUTH, **R404, **R409},
 )
 def eliminar_platillo(
     platillo_id: int = Path(..., ge=1),
     service: PlatilloService = Depends(get_platillo_service),
-    _: UsuarioActual = Depends(requiere_rol("admin")),
 ):
     service.eliminar(platillo_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

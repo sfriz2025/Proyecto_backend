@@ -11,7 +11,17 @@ from infrastructure.database import get_db
 from infrastructure.repositories.usuarios_repository import UsuarioSQLRepository
 from infrastructure.security.jwt_service import leer_access_token
 
-_bearer = HTTPBearer(auto_error=False, description="JWT de acceso emitido por /auth/login")
+_bearer = HTTPBearer(
+    auto_error=False,
+    bearerFormat="JWT",
+    description="JWT de acceso emitido por /auth/login",
+)
+
+
+@dataclass(frozen=True)
+class AccessValidado:
+    usuario_id: int
+    token_version: int
 
 
 @dataclass(frozen=True)
@@ -23,23 +33,32 @@ class UsuarioActual:
     rol: str
 
 
-def get_usuario_actual(
+def validar_access_jwt(
     credenciales: HTTPAuthorizationCredentials | None = Depends(_bearer),
-    db: Session = Depends(get_db),
-) -> UsuarioActual:
+) -> AccessValidado:
     if credenciales is None or credenciales.scheme.lower() != "bearer":
         raise UnauthorizedError("Se requiere un token Bearer válido")
     try:
         claims = leer_access_token(credenciales.credentials)
-        usuario_id = int(claims["sub"])
-    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError) as exc:
+        sujeto = claims["sub"]
+        usuario_id = int(sujeto)
+        version = claims["ver"]
+        if sujeto != str(usuario_id) or usuario_id <= 0 or type(version) is not int:
+            raise jwt.InvalidTokenError("Claims de acceso inválidos")
+    except (jwt.InvalidTokenError, TypeError, ValueError, OverflowError) as exc:
         raise UnauthorizedError("El token de acceso no es válido o venció") from exc
+    return AccessValidado(usuario_id, version)
 
-    resultado = UsuarioSQLRepository(db).obtener_por_id(usuario_id)
+
+def get_usuario_actual(
+    acceso: AccessValidado = Depends(validar_access_jwt),
+    db: Session = Depends(get_db),
+) -> UsuarioActual:
+    resultado = UsuarioSQLRepository(db).obtener_por_id(acceso.usuario_id)
     if resultado is None:
         raise UnauthorizedError("El token de acceso no es válido o venció")
     usuario, cuenta = resultado
-    if not usuario.activo or claims.get("ver") != usuario.token_version:
+    if not usuario.activo or acceso.token_version != usuario.token_version:
         raise UnauthorizedError("El token de acceso fue revocado")
     return UsuarioActual(
         usuario_id=usuario.id,

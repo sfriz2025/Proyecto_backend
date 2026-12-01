@@ -1,9 +1,11 @@
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from presentation.schemas.cuentas_shemas import CuentaCreate
 
 
 class RegistroCreate(CuentaCreate):
+    model_config = ConfigDict(extra="forbid")
+
     contrasena: SecretStr = Field(min_length=12, max_length=128)
 
 

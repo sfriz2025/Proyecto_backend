@@ -10,11 +10,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-<<<<<<< HEAD:DockerFile
-# Comando para iniciar la API
-CMD ["sh", "-c", "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
-=======
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
->>>>>>> origin/cojeda:Dockerfile
+CMD ["sh", "-c", "python -m alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
