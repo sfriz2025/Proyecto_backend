@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from infrastructure.models.platillos_models import PlatilloModel
 
 
+# El platillo_id vincula cada ingrediente con el catálogo de /platillos/{platillo_id}/productos.
 class ProductoModel(Base):
     __tablename__ = "productos"
 
@@ -36,3 +37,7 @@ class ProductoModel(Base):
 #y las columnas `nombre`, `cantidad`,
 #  `unidad` y `precio_unitario` son columnas de datos con sus respectivos tipos
 # y restricciones de nulabilidad.
+
+# Cómo se conecta con la API
+# En la API se puede seguir esta relación con GET /platillos/{platillo_id}/productos.
+# => El repositorio consulta por platillo_id y el servicio arma la respuesta con el costo de cada ingrediente.

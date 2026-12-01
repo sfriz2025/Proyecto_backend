@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from infrastructure.models.platillos_models import PlatilloModel
 
 
+# La tabla pedidos vincula una cuenta y un platillo para persistir lo que devuelve /pedidos.
 class PedidoModel(Base):
     __tablename__ = "pedidos"
 
@@ -29,3 +30,9 @@ class PedidoModel(Base):
 
     cuenta: Mapped["CuentaModel"] = relationship(back_populates="pedidos")
     platillo: Mapped["PlatilloModel"] = relationship(back_populates="pedidos")
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se define cómo queda guardado un pedido en la base de datos.
+# => cuenta_id y platillo_id conectan el pedido con el perfil y el platillo que aparecen en las consultas de /pedidos.

@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from infrastructure.security.config import PASSWORD_RESET_URL, SMTP_FROM, SMTP_HOST, SMTP_PORT
 
 
+# Construye el enlace que recibe el usuario y lo envía mediante el servidor SMTP configurado.
 def enviar_enlace_recuperacion(correo: str, token: str) -> None:
     query = urlencode({"token": token})
     separador = "&" if "?" in PASSWORD_RESET_URL else "?"
@@ -21,3 +22,9 @@ def enviar_enlace_recuperacion(correo: str, token: str) -> None:
     )
     with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=5) as servidor:
         servidor.send_message(mensaje)
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Este archivo arma el enlace de recuperación y lo envía al correo de la cuenta por SMTP.
+# => Si la API se ejecuta con Compose, puedes abrir Mailpit en localhost:8025 y ver el mensaje que genera /auth/recuperar.

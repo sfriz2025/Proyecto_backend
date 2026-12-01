@@ -18,6 +18,7 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+# Vincula la credencial de autenticación con el perfil en cuentas.
 def upgrade() -> None:
     op.create_table(
         "usuarios",
@@ -32,3 +33,9 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_table("usuarios")
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Esta migración crea usuarios y los vincula con cuentas.
+# => Así /auth puede manejar la credencial y el rol de un perfil existente.

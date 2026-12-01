@@ -16,6 +16,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+# Alembic usa la misma URL que la API y compara el esquema con los modelos registrados en Base.
 config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 target_metadata = Base.metadata
 
@@ -75,3 +76,9 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se configura cómo Alembic obtiene la URL de la base y conoce los modelos de SQLAlchemy.
+# => En modo online se conecta a la base para aplicar las migraciones. En modo offline genera el SQL.

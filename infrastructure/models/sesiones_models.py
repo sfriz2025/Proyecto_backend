@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from infrastructure.database import Base
 
 
+# Guarda el hash del refresh y agrupa sus rotaciones bajo el mismo familia_id.
 class RefreshSessionModel(Base):
     __tablename__ = "sesiones_refresh"
 
@@ -20,6 +21,7 @@ class RefreshSessionModel(Base):
     revocada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+# Registra el identificador del JWT de recuperación como hash y permite marcarlo como usado.
 class RecuperacionContrasenaModel(Base):
     __tablename__ = "recuperaciones_contrasena"
 
@@ -33,8 +35,16 @@ class RecuperacionContrasenaModel(Base):
     consumida_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+# Guarda la última solicitud de recuperación por hash del correo, incluso si no hay usuario.
 class LimiteRecuperacionModel(Base):
     __tablename__ = "limites_recuperacion"
 
     correo_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     solicitada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Estas tres tablas ayudan a llevar el control de renovación y recuperación.
+# => sesiones_refresh guarda hashes y familias de renovación.
+# => recuperaciones_contrasena registra si el enlace ya se usó. limites_recuperacion guarda cuándo se pidió por última vez.

@@ -11,6 +11,7 @@ from infrastructure.models import (
 )
 
 
+# Persiste el perfil de /cuentas y consulta por ID, correo o filtros del listado.
 class CuentaSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -109,3 +110,9 @@ class CuentaSQLRepository:
         stmt = stmt.offset((pagina - 1) * limite).limit(limite)
         modelos = self.db.scalars(stmt).all()
         return [cuenta_a_dominio(modelo) for modelo in modelos], total
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se hacen las consultas y cambios de perfiles que pide el servicio de /cuentas.
+# => El repositorio utiliza los modelos de SQLAlchemy para leer la tabla y el mapper para devolver objetos Cuenta.

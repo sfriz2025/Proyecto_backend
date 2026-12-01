@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Estas opciones controlan las expiraciones, el bloqueo de login y la entrega de correo.
 JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
 ACCESS_TOKEN_MINUTOS = int(os.getenv("ACCESS_TOKEN_MINUTOS", "15"))
 REFRESH_TOKEN_DIAS = int(os.getenv("REFRESH_TOKEN_DIAS", "7"))
@@ -35,3 +36,10 @@ CORS_ORIGINS = [
     for origen in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
     if origen.strip()
 ]
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se leen los valores que controlan la autenticación.
+# => JWT_SECRET permite firmar y verificar. Los tiempos definen cuánto duran los tokens y cuánto puede durar un bloqueo.
+# => SMTP configura el envío de recuperación y CORS indica qué orígenes acepta la API.

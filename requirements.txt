@@ -1,3 +1,4 @@
+# Alembic mantiene el esquema y SQLAlchemy ejecuta el acceso a datos.
 alembic==1.20.1
 annotated-doc==0.0.5
 annotated-types==0.8.0
@@ -20,8 +21,16 @@ typing-inspection==0.4.4
 typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.53.0
+# pwdlib verifica contraseñas y PyJWT firma y valida los tokens.
 pwdlib[argon2]==0.4.2
 PyJWT==2.15.1
 pytest==9.2.0
 pytest-cov==7.1.0
 httpx==0.28.1
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá fijamos las versiones de las librerías para instalar el entorno del proyecto.
+# => FastAPI define las rutas y Uvicorn las sirve. SQLAlchemy consulta la base y Alembic aplica las migraciones.
+# => PyJWT trabaja con los tokens y pwdlib se encarga de los hashes de contraseñas.

@@ -24,6 +24,7 @@ _logger = logging.getLogger(__name__)
 _MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos"
 
 
+# Coordina registro, login, renovación y recuperación usando el repositorio y las funciones de seguridad.
 class AuthService:
     def __init__(
         self,
@@ -83,6 +84,7 @@ class AuthService:
             raise UnauthorizedError(_MENSAJE_CREDENCIALES)
 
         self.usuarios.limpiar_fallos_login(usuario)
+        # El login devuelve un JWT de acceso y genera un valor aleatorio para renovar la sesión.
         refresh, expira = self._nuevo_refresh()
         self.usuarios.crear_sesion_refresh(usuario.id, hash_token(refresh), expira)
         return {
@@ -94,6 +96,8 @@ class AuthService:
         }
 
     def renovar(self, refresh_token: str) -> dict:
+        # Acá llega el refresh de la cookie. Buscamos su hash y cambiamos el valor anterior por uno nuevo.
+        # => Si la sesión sigue vigente y el usuario está activo, se firma otro access JWT.
         nuevo_refresh, expira = self._nuevo_refresh()
         estado, usuario_id = self.usuarios.rotar_sesion_refresh(
             hash_token(refresh_token), hash_token(nuevo_refresh), expira, datetime.now(timezone.utc)
@@ -119,6 +123,8 @@ class AuthService:
             self.usuarios.revocar_refresh(hash_token(refresh_token), datetime.now(timezone.utc))
 
     def solicitar_recuperacion(self, correo: str) -> None:
+        # Antes de enviar un correo, revisamos el límite de solicitudes y guardamos el permiso de recuperación.
+        # => El router devuelve el mismo mensaje aunque no haya una cuenta activa para ese correo.
         ahora = datetime.now(timezone.utc)
         correo_normalizado = correo.strip().lower()
         if not self.usuarios.limitar_solicitud_recuperacion(
@@ -140,6 +146,8 @@ class AuthService:
             _logger.exception("No fue posible entregar un correo de recuperación")
 
     def restablecer_contrasena(self, token: str, nueva_contrasena: str) -> None:
+        # Acá verificamos el JWT del enlace y usamos su jti para buscar el permiso en la base.
+        # => El repositorio consume el permiso al guardar el nuevo hash de contraseña.
         try:
             datos = leer_token_recuperacion(token)
             usuario_id = int(datos["sub"])
@@ -171,3 +179,10 @@ class AuthService:
             "nombre_titular": cuenta.nombre_titular,
             "rol": usuario.rol,
         }
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se decide qué pasa en cada flujo de /auth.
+# => Registro crea la cuenta y su acceso. Login revisa la contraseña y entrega un access JWT y un refresh.
+# => Refresh cambia el token de renovación. Recuperación valida el enlace, cambia la contraseña e invalida sesiones anteriores.

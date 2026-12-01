@@ -15,6 +15,7 @@ class Platillo:
 
     # ---- Regla de negocio: ¿conviene comprarlo en el restaurante? ----
     def ahorro_dinero(self) -> float:
+        # La API calcula cuánto se ahorra al preparar el platillo en casa.
         """Positivo si el restaurante es más barato que cocinar en casa."""
         return round(self.costo_estimado_casa - self.precio_restaurante, 2)
 
@@ -25,3 +26,9 @@ class Platillo:
     def es_conveniente(self) -> bool:
         """Conviene el restaurante si ahorra dinero y no tarda más que en casa."""
         return self.ahorro_dinero() > 0 and self.ahorro_tiempo_min() >= 0
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se calculan las diferencias de precio y tiempo entre comer en restaurante y preparar el platillo en casa.
+# => El servicio usa esos resultados para armar la información que devuelve /platillos.

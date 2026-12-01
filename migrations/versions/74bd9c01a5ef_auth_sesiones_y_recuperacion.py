@@ -12,6 +12,7 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+# Crea las tablas de renovación, recuperación y límites, y amplía el estado de los usuarios.
 def upgrade() -> None:
     op.add_column(
         "usuarios",
@@ -87,3 +88,9 @@ def downgrade() -> None:
     op.drop_column("usuarios", "intentos_fallidos")
     op.drop_column("usuarios", "activo")
     op.drop_column("usuarios", "rol")
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Esta migración amplía los datos de autenticación.
+# => Agrega el estado de bloqueo y la versión del token, junto con tablas de refresh, recuperación y límites.

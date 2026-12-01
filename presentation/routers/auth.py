@@ -25,6 +25,9 @@ from presentation.schemas.auth_schemas import (
 )
 
 
+#-------------------------------------
+
+
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
 _COOKIE = "foodcart_refresh"
 _RESPUESTAS_ERROR = {
@@ -33,7 +36,9 @@ _RESPUESTAS_ERROR = {
     409: {"model": ErrorResponse, "description": "Correo ya registrado"},
     422: {"model": ErrorResponse, "description": "Datos inválidos"},
 }
-
+#esta parte establece un enrutador de FastAPI para manejar las rutas relacionadas con la autenticación,
+# incluyendo el prefijo "/auth" y las etiquetas correspondientes para la documentación de la API.
+#-------------------------------------
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(
@@ -43,8 +48,12 @@ def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
         enviar_enlace_recuperacion,
         HASH_FICTICIO_LOGIN,
     )
+#aca se define una función de dependencia que crea una instancia del servicio de autenticación (AuthService)
+# utilizando un repositorio de usuarios basado en SQL y las funciones de hash y verificación de contraseñas,
+#  así como la función para enviar correos de recuperación de contraseña.
+#-------------------------------------
 
-
+# El navegador recibe el refresh por Set-Cookie. El access_token se devuelve en el JSON.
 def _poner_refresh(response: Response, token: str, max_age: int) -> None:
     response.set_cookie(
         key=_COOKIE,
@@ -189,3 +198,10 @@ def restablecer_contrasena(
         datos.token.get_secret_value(), datos.nueva_contrasena.get_secret_value()
     )
     return {"mensaje": "Contraseña actualizada. Inicia sesión nuevamente."}
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se conectan las rutas de Swagger con AuthService.
+# => Login y refresh devuelven el access_token en el JSON y envían foodcart_refresh por Set-Cookie.
+# => /auth/me usa el Bearer para mostrar el perfil. Logout elimina la cookie y revoca su refresh.

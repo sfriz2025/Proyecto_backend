@@ -20,6 +20,7 @@ class UsuarioSQLRepository:
     def __init__(self, db: Session):
         self.db = db
 
+    # Registro guarda perfil y credencial en una transacción para que se creen juntos.
     def crear_con_cuenta(self, cuenta: Cuenta, password_hash: str) -> tuple[int, int]:
         try:
             with self.db.begin():
@@ -91,6 +92,7 @@ class UsuarioSQLRepository:
         self._guardar()
         return familia
 
+    # Refresh revoca el registro actual y guarda el nuevo hash en la misma familia.
     def rotar_sesion_refresh(
         self, token_hash: str, nuevo_hash: str, nueva_expiracion: datetime, ahora: datetime
     ) -> tuple[str, int | None]:
@@ -205,6 +207,7 @@ class UsuarioSQLRepository:
         self._guardar()
         return True
 
+    # Restablecer consume el permiso, cambia el hash e invalida sesiones en la misma operación.
     def consumir_recuperacion(
         self, usuario_id: int, jti_hash: str, nuevo_hash: str, ahora: datetime
     ) -> bool:
@@ -264,3 +267,10 @@ class UsuarioSQLRepository:
         except Exception:
             self.db.rollback()
             raise
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se guarda la parte de autenticación que debe persistir en la base.
+# => Registro guarda cuenta y usuario juntos. Refresh registra el nuevo hash y revoca el anterior.
+# => Restablecer consume el permiso, guarda la nueva contraseña como hash e invalida las credenciales previas.
