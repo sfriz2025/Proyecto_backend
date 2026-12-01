@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodCart API · Swagger</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css">
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script>
+    async function iniciarSwagger() {
+      const esquemaUrl = new URL("./openapi.json", location.href);
+      const perfilUrl = new URL("./auth/me", location.href);
+      const respuesta = await fetch(esquemaUrl);
+      if (!respuesta.ok) throw new Error("OpenAPI no disponible");
+      const contrato = await respuesta.json();
+      const base = new URL(".", location.href).pathname.replace(/\/$/, "");
+
+      function esquemaVisible(esAdmin) {
+        // Cata, el CRUD completo queda visible para que el cliente pueda leer su documentación.
+        // => La marca de admin solo indica qué operaciones se pueden probar desde Swagger.
+        const esquema = structuredClone(contrato);
+        if (base && !esquema.servers) esquema.servers = [{ url: base }];
+        esquema["x-foodcart-admin"] = esAdmin;
+        return esquema;
+      }
+
+      // La vista parte en modo consulta. El rol se comprueba en /auth/me con el token vigente.
+      function permisosSwagger() {
+        let revision = 0;
+        function mostrar(system, esAdmin) {
+          system.specActions.updateSpec(JSON.stringify(esquemaVisible(esAdmin)));
+        }
+        return {
+          statePlugins: {
+            spec: {
+              wrapSelectors: {
+                allowTryItOutFor: (original, system) => (state, ruta, metodo) => {
+                  // Las escrituras y el listado general de cuentas requieren admin.
+                  // => Carlos puede leer esas rutas, pero Swagger desactiva Try it out y Execute.
+                  const restringida = !ruta.startsWith("/auth/") &&
+                    (ruta === "/cuentas" || ["post", "put", "patch", "delete"].includes(metodo));
+                  const esAdmin = system.specSelectors.specJson().get("x-foodcart-admin") === true;
+                  return original(state, ruta, metodo) && (!restringida || esAdmin);
+                },
+              },
+            },
+            auth: {
+              wrapActions: {
+                authorize: (original, system) => (credenciales) => {
+                  // Authorize carga el access_token. /auth/me comprueba el rol actual en la base.
+                  const resultado = original(credenciales);
+                  const actual = ++revision;
+                  mostrar(system, false);
+                  const token = credenciales.HTTPBearer?.value;
+                  if (token) {
+                    fetch(perfilUrl, {
+                      headers: { Authorization: "Bearer " + token },
+                      cache: "no-store",
+                    })
+                      .then(respuesta => respuesta.ok ? respuesta.json() : null)
+                      .then(perfil => {
+                        // Si se quitó o cambió el token, ignoramos la respuesta anterior.
+                        if (actual === revision && perfil?.rol === "admin") {
+                          mostrar(system, true);
+                        }
+                      })
+                      .catch(() => {});
+                  }
+                  return resultado;
+                },
+                logout: (original, system) => (...args) => {
+                  // Quitar el token de Swagger vuelve a dejar el CRUD administrativo en modo lectura.
+                  ++revision;
+                  mostrar(system, false);
+                  return original(...args);
+                },
+              },
+            },
+          },
+        };
+      }
+
+      SwaggerUIBundle({
+        spec: esquemaVisible(false),
+        dom_id: "#swagger-ui",
+        deepLinking: true,
+        plugins: [permisosSwagger],
+      });
+    }
+    iniciarSwagger().catch(() => {
+      document.querySelector("#swagger-ui").textContent =
+        "No se pudo cargar la documentación de FoodCart.";
+    });
+  </script>
+</body>
+</html>

@@ -91,10 +91,13 @@ def resumen_cuenta(
     return service.resumen(cuenta_id)
 
 
+# Cata, el cliente puede consultar su propia cuenta. Solo admin puede modificarla.
+# => La dependencia devuelve 403 si un cliente intenta enviar este PATCH.
 @router.patch(
     "/{cuenta_id}",
     response_model=CuentaResponse,
     summary="Actualizar cuenta",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Actualiza solo los campos enviados.",
     responses={**R401, **R403, **R404, **R409, **R422},
 )
@@ -102,10 +105,7 @@ def actualizar_cuenta(
     datos: CuentaUpdate,
     cuenta_id: int = Path(..., ge=1),
     service: CuentaService = Depends(get_cuenta_service),
-    usuario: UsuarioActual = Depends(get_usuario_actual),
 ):
-    if usuario.rol != "admin" and usuario.cuenta_id != cuenta_id:
-        raise ForbiddenError("Solo puedes actualizar tu propia cuenta")
     return service.actualizar(cuenta_id, datos)
 
 

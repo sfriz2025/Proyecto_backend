@@ -37,12 +37,17 @@ def tokens(db_session):
         ("DELETE", "/productos/{producto_id}"),
         ("GET", "/cuentas"),
         ("POST", "/cuentas"),
+        ("PATCH", "/cuentas/{cuenta_id}"),
         ("DELETE", "/cuentas/{cuenta_id}"),
+        ("POST", "/pedidos"),
+        ("PATCH", "/pedidos/{pedido_id}/estado"),
+        ("DELETE", "/pedidos/{pedido_id}"),
     ],
 )
 def test_crud_administrativo(client, tokens, metodo, ruta):
+    # La API debe bloquear la operación sin token (401) y con rol cliente (403).
     cliente, _ = tokens
-    url = ruta.format(platillo_id=1, producto_id=1, cuenta_id=1)
+    url = ruta.format(platillo_id=1, producto_id=1, cuenta_id=1, pedido_id=1)
     assert client.request(metodo, url).status_code == 401
     assert client.request(
         metodo, url, headers={"Authorization": f"Bearer {cliente}"}

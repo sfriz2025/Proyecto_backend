@@ -8,7 +8,7 @@ from domain.pedidos_domain import EstadoPedido
 from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoEstadoUpdate, PedidoResponse
 from application.services.dtos.pedidos_query_dto import PedidoQuery
 from application.services.pedidos_services import PedidoService, get_pedido_service
-from presentation.dependencies import UsuarioActual, get_usuario_actual
+from presentation.dependencies import UsuarioActual, get_usuario_actual, requiere_rol
 
 router = APIRouter(prefix="/pedidos", tags=["Pedidos"])
 
@@ -16,7 +16,7 @@ R400 = {400: {"model": ErrorResponse, "description": "Viola una regla de negocio
 R404 = {404: {"model": ErrorResponse, "description": "El recurso no existe"}}
 R422 = {422: {"model": ErrorResponse, "description": "Datos inválidos"}}
 R401 = {401: {"model": ErrorResponse, "description": "Autenticación requerida"}}
-R403 = {403: {"model": ErrorResponse, "description": "Solo puedes operar sobre tus pedidos"}}
+R403 = {403: {"model": ErrorResponse, "description": "Permiso insuficiente"}}
 
 
 @router.get(
@@ -41,11 +41,14 @@ def listar_pedidos(
     return service.listar(PedidoQuery(estado, cuenta_id, ordenar_por, direccion, pagina, limite))
 
 
+# Cata, el cliente consulta sus pedidos y admin realiza las operaciones de escritura.
+# => POST, PATCH y DELETE comprueban el rol antes de llamar al servicio.
 @router.post(
     "",
     response_model=PedidoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crear pedido",
+    dependencies=[Depends(requiere_rol("admin"))],
     description=(
         "Crea un pedido en estado 'pendiente'. El total lo calcula el servidor según la "
         "modalidad. Falla si la cuenta o el platillo no existen (404) o si el pedido supera "
@@ -56,10 +59,7 @@ def listar_pedidos(
 def crear_pedido(
     datos: PedidoCreate,
     service: PedidoService = Depends(get_pedido_service),
-    usuario: UsuarioActual = Depends(get_usuario_actual),
 ):
-    if usuario.rol != "admin" and datos.cuenta_id != usuario.cuenta_id:
-        raise ForbiddenError("Solo puedes crear pedidos para tu propia cuenta")
     return service.crear(datos)
 
 
@@ -84,6 +84,7 @@ def obtener_pedido(
     "/{pedido_id}/estado",
     response_model=PedidoResponse,
     summary="Cambiar estado del pedido",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Flujo permitido: pendiente → confirmado → entregado. Se puede cancelar desde pendiente o confirmado.",
     responses={**R400, **R401, **R403, **R404, **R422},
 )
@@ -91,11 +92,7 @@ def cambiar_estado_pedido(
     datos: PedidoEstadoUpdate,
     pedido_id: int = Path(..., ge=1),
     service: PedidoService = Depends(get_pedido_service),
-    usuario: UsuarioActual = Depends(get_usuario_actual),
 ):
-    pedido = service.obtener(pedido_id)
-    if usuario.rol != "admin" and pedido.cuenta_id != usuario.cuenta_id:
-        raise ForbiddenError("Solo puedes cambiar el estado de tus pedidos")
     return service.cambiar_estado(pedido_id, datos.estado)
 
 
@@ -103,15 +100,12 @@ def cambiar_estado_pedido(
     "/{pedido_id}",
     response_model=PedidoResponse,
     summary="Cancelar pedido",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Cancela el pedido (queda registrado como 'cancelado'). Solo si está pendiente o confirmado.",
     responses={**R400, **R401, **R403, **R404, **R422},
 )
 def cancelar_pedido(
     pedido_id: int = Path(..., ge=1),
     service: PedidoService = Depends(get_pedido_service),
-    usuario: UsuarioActual = Depends(get_usuario_actual),
 ):
-    pedido = service.obtener(pedido_id)
-    if usuario.rol != "admin" and pedido.cuenta_id != usuario.cuenta_id:
-        raise ForbiddenError("Solo puedes cancelar tus propios pedidos")
     return service.cancelar(pedido_id)
