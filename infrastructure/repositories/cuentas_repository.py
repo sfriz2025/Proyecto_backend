@@ -1,11 +1,17 @@
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from domain.cuentas_domain import Cuenta
 from infrastructure.mappers.cuenta_mapper import cuenta_a_dominio, cuenta_a_modelo
-from infrastructure.models import CuentaModel
+from infrastructure.models import (
+    CuentaModel,
+    RecuperacionContrasenaModel,
+    RefreshSessionModel,
+    UsuarioModel,
+)
 
 
+# Persiste el perfil de /cuentas y consulta por ID, correo o filtros del listado.
 class CuentaSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -50,8 +56,24 @@ class CuentaSQLRepository:
         modelo = self.db.get(CuentaModel, cuenta_id)
         if modelo is None:
             return False
-        self.db.delete(modelo)
         try:
+            usuario = self.db.scalar(
+                select(UsuarioModel).where(UsuarioModel.cuenta_id == cuenta_id)
+            )
+            if usuario is not None:
+                self.db.execute(
+                    delete(RefreshSessionModel).where(
+                        RefreshSessionModel.usuario_id == usuario.id
+                    )
+                )
+                self.db.execute(
+                    delete(RecuperacionContrasenaModel).where(
+                        RecuperacionContrasenaModel.usuario_id == usuario.id
+                    )
+                )
+                self.db.delete(usuario)
+                self.db.flush()
+            self.db.delete(modelo)
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -88,3 +110,9 @@ class CuentaSQLRepository:
         stmt = stmt.offset((pagina - 1) * limite).limit(limite)
         modelos = self.db.scalars(stmt).all()
         return [cuenta_a_dominio(modelo) for modelo in modelos], total
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se hacen las consultas y cambios de perfiles que pide el servicio de /cuentas.
+# => El repositorio utiliza los modelos de SQLAlchemy para leer la tabla y el mapper para devolver objetos Cuenta.

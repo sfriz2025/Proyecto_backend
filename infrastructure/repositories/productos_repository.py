@@ -11,6 +11,7 @@ from infrastructure.models import ProductoModel
 #Estas importaciones traen las clases necesarias para interactuar con la base de datos
 #  y mapear entre el modelo de dominio Producto y el modelo de base de datos ProductoModel.
 
+# Persiste los ingredientes y consulta los productos asociados a un platillo.
 class ProductoSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -110,3 +111,7 @@ class ProductoSQLRepository:
 #2. Las funciones get, get_all, get_by_platillo, add y delete_by_platillo permiten obtener productos por su ID,
 #obtener todos los productos, obtener productos asociados a un platillo específico,
 # agregar un nuevo producto y eliminar productos asociados a un platillo, respectivamente.
+
+# Cómo se conecta con la API
+# El listado de Swagger entra por /platillos/{platillo_id}/productos.
+# => obtener_por_platillo consulta los ingredientes de ese ID y el mapper convierte las filas en objetos Producto.

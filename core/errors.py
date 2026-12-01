@@ -41,6 +41,16 @@ class ConflictError(AppError):
     code = "CONFLICT"
 
 
+class UnauthorizedError(AppError):
+    status_code = 401
+    code = "UNAUTHORIZED"
+
+
+class ForbiddenError(AppError):
+    status_code = 403
+    code = "FORBIDDEN"
+
+
 class BusinessRuleError(AppError):
     status_code = 400
     code = "BUSINESS_RULE_VIOLATION"

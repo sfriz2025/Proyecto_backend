@@ -22,4 +22,11 @@ class Producto:
     precio_unitario: float
 
     def costo_total(self) -> float:
+        # El servicio incluye este monto en la respuesta de cada ingrediente.
         return round(self.cantidad * self.precio_unitario, 2)
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Cada producto representa un ingrediente de un platillo, con cantidad, unidad y precio unitario.
+# => costo_total() multiplica cantidad por precio unitario. El servicio incluye ese monto al responder en /platillos/{platillo_id}/productos.

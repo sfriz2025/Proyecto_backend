@@ -8,6 +8,7 @@ from infrastructure.mappers.pedido_mapper import (
 )
 from infrastructure.models import PedidoModel
 
+# Persiste los pedidos y consulta el gasto mensual y los pedidos activos de la cuenta o platillo.
 class PedidoSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -110,3 +111,9 @@ class PedidoSQLRepository:
         except Exception:
             self.db.rollback()
             raise
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Este archivo accede a los pedidos que necesita el servicio.
+# => También consulta el gasto mensual y busca pedidos activos, datos que se usan en las reglas de presupuesto y eliminación.

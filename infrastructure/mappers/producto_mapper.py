@@ -4,6 +4,7 @@ from infrastructure.models import ProductoModel
 #Estas importaciones traen las clases necesarias para mapear
 #entre el modelo de dominio Producto y el modelo de base de datos ProductoModel.
 
+# El servicio trabaja con Producto para usar el costo calculado al preparar la respuesta HTTP.
 def producto_a_dominio(modelo: ProductoModel) -> Producto:
     return Producto(
         id=modelo.id,
@@ -34,3 +35,8 @@ def producto_a_modelo(producto: Producto) -> ProductoModel:
 #el modelo de base de datos ProductoModel.
 #Lo que hace mapper es convertir un objeto de un tipo a otro,
 #en este caso de ProductoModel a Producto y viceversa.
+
+# Cómo se conecta con la API
+# Este archivo hace el cambio entre el modelo de SQLAlchemy y el objeto de dominio.
+# => Al consultar, el repositorio lleva la fila al dominio. Producto permite calcular costo_total para el JSON de ingredientes.
+# => Al guardar, el mapper arma un modelo que SQLAlchemy puede persistir.
