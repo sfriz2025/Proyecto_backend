@@ -62,9 +62,7 @@ class CuentaSQLRepository:
             )
             if usuario is not None:
                 self.db.execute(
-                    delete(RefreshSessionModel).where(
-                        RefreshSessionModel.usuario_id == usuario.id
-                    )
+                    delete(RefreshSessionModel).where(RefreshSessionModel.usuario_id == usuario.id)
                 )
                 self.db.execute(
                     delete(RecuperacionContrasenaModel).where(
@@ -111,8 +109,10 @@ class CuentaSQLRepository:
         modelos = self.db.scalars(stmt).all()
         return [cuenta_a_dominio(modelo) for modelo in modelos], total
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se hacen las consultas y cambios de perfiles que pide el servicio de /cuentas.
-# => El repositorio utiliza los modelos de SQLAlchemy para leer la tabla y el mapper para devolver objetos Cuenta.
+# => El repositorio utiliza los modelos de SQLAlchemy para leer la tabla y el mapper para devolver
+# objetos Cuenta.

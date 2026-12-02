@@ -10,9 +10,7 @@ ALGORITMO = "HS256"
 
 # Firma el ID y la versión del usuario con HS256. FastAPI lee este JWT desde Authorization.
 def crear_access_token(usuario_id: int, token_version: int = 0) -> str:
-    vencimiento = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_MINUTOS
-    )
+    vencimiento = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_MINUTOS)
     datos = {
         "sub": str(usuario_id),
         "exp": vencimiento,
@@ -42,7 +40,13 @@ def crear_token_recuperacion(usuario_id: int, minutos: int) -> tuple[str, str, d
     vencimiento = ahora + timedelta(minutes=minutos)
     jti = str(uuid4())
     token = jwt.encode(
-        {"sub": str(usuario_id), "exp": vencimiento, "iat": ahora, "jti": jti, "type": "password_reset"},
+        {
+            "sub": str(usuario_id),
+            "exp": vencimiento,
+            "iat": ahora,
+            "jti": jti,
+            "type": "password_reset",
+        },
         JWT_SECRET,
         algorithm=ALGORITMO,
     )
@@ -61,9 +65,12 @@ def leer_token_recuperacion(token: str) -> dict:
         raise jwt.InvalidTokenError("El token no es de recuperación de contraseña.")
     return datos
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se crean y verifican los JWT que utiliza la API.
-# => El access lleva el ID, el vencimiento y la versión del usuario. Se manda como Bearer para acceder a rutas protegidas.
-# => El JWT de recuperación lleva un jti para identificar el permiso guardado y controlar que se use una sola vez.
+# => El access lleva el ID, el vencimiento y la versión del usuario. Se manda como Bearer para
+# acceder a rutas protegidas.
+# => El JWT de recuperación lleva un jti para identificar el permiso guardado y controlar que se use
+# una sola vez.

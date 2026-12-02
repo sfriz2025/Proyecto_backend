@@ -111,6 +111,34 @@ class PedidoSQLRepository:
             self.db.rollback()
             raise
 
+    def listar(
+        self,
+        estado: EstadoPedido | None,
+        cuenta_id: int | None,
+        ordenar_por: str,
+        direccion: str,
+        pagina: int,
+        limite: int,
+    ) -> tuple[list[Pedido], int]:
+        stmt = select(PedidoModel)
+        count_stmt = select(func.count()).select_from(PedidoModel)
+        if estado is not None:
+            valor_estado = estado.value if isinstance(estado, EstadoPedido) else estado
+            filtro_estado = PedidoModel.estado == valor_estado
+            stmt = stmt.where(filtro_estado)
+            count_stmt = count_stmt.where(filtro_estado)
+        if cuenta_id is not None:
+            filtro_cuenta = PedidoModel.cuenta_id == cuenta_id
+            stmt = stmt.where(filtro_cuenta)
+            count_stmt = count_stmt.where(filtro_cuenta)
+
+        total = self.db.scalar(count_stmt) or 0
+        columna = getattr(PedidoModel, ordenar_por)
+        stmt = stmt.order_by(columna.desc() if direccion == "desc" else columna.asc())
+        stmt = stmt.offset((pagina - 1) * limite).limit(limite)
+        modelos = self.db.scalars(stmt).all()
+        return [pedido_a_dominio(modelo) for modelo in modelos], total
+
 
 # ----------------------------------------
 # ANOTACIONES | para Cata

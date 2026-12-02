@@ -1,4 +1,38 @@
-def test_e2e_flujo_completo_cuenta_platillo_y_pedido(client):
+from datetime import datetime
+
+import pytest
+
+from infrastructure.models.cuentas_models import CuentaModel
+from infrastructure.models.usuarios_models import UsuarioModel
+from infrastructure.security.jwt_service import crear_access_token
+
+
+@pytest.fixture
+def autenticar_admin(client, db_session):
+    """Autentica el cliente de pruebas con un token JWT de rol admin."""
+    cuenta = CuentaModel(
+        nombre_titular="Admin Sistema",
+        correo="admin.e2e@foodcart.cl",
+        presupuesto_mensual=500000.0,
+        fecha_creacion=datetime.now(),
+    )
+    db_session.add(cuenta)
+    db_session.flush()
+
+    usuario = UsuarioModel(
+        cuenta_id=cuenta.id,
+        rol="admin",
+        password_hash="sin uso en esta prueba",
+    )
+    db_session.add(usuario)
+    db_session.commit()
+    db_session.refresh(usuario)
+
+    token = crear_access_token(usuario.id)
+    client.headers["Authorization"] = f"Bearer {token}"
+
+
+def test_e2e_flujo_completo_cuenta_platillo_y_pedido(client, autenticar_admin):
     """Escenario 1: ciclo completo de negocio, presupuesto mensual y transiciones de estado."""
     # 1. Crear cuenta (el correo debe normalizarse a minúsculas)
     resp_cuenta = client.post(
@@ -127,7 +161,7 @@ def test_e2e_flujo_completo_cuenta_platillo_y_pedido(client):
     assert resp_listar.json()["items"][0]["id"] == pedido_id
 
 
-def test_e2e_platillos_productos_filtros_y_borrado(client):
+def test_e2e_platillos_productos_filtros_y_borrado(client, autenticar_admin):
     """Escenario 2: CRUD de platillos y productos (1:N), filtros y borrado lógico."""
     # 1. Crear dos platillos de distintas categorías
     resp_p1 = client.post(
@@ -226,7 +260,7 @@ def test_e2e_platillos_productos_filtros_y_borrado(client):
     assert client.get(f"/platillos/{platillo_id}/productos").status_code == 404
 
 
-def test_e2e_cancelar_pedido_libera_presupuesto_y_permite_borrar_cuenta(client):
+def test_e2e_cancelar_pedido_libera_presupuesto_y_permite_borrar_cuenta(client, autenticar_admin):
     """Escenario 3: protección ante borrado con pedidos activos y cancelación vía DELETE."""
     # 1. Preparar cuenta y platillo
     cuenta_id = client.post(
@@ -285,8 +319,8 @@ def test_e2e_cancelar_pedido_libera_presupuesto_y_permite_borrar_cuenta(client):
     assert client.get(f"/cuentas/{cuenta_id}").status_code == 404
 
 
-def test_e2e_contrato_errores_y_paginacion_cuentas(client):
-    """Escenario 4: listado/paginación de cuentas y contrato uniforme de errores (404, 409, 422)."""
+def test_e2e_contrato_errores_y_paginacion_cuentas(client, autenticar_admin):
+    """Escenario 4: paginación de cuentas y contrato uniforme de errores (404, 409, 422)."""
     # 1. Crear dos cuentas y probar filtro + orden + paginación
     client.post(
         "/cuentas",

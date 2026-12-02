@@ -37,4 +37,5 @@ if __name__ == "__main__":
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Este script se ejecuta en consola con el correo de un usuario ya registrado.
-# => Guarda el rol admin en la base. Las dependencias de FastAPI leen ese rol cuando el usuario entra a una ruta protegida.
+# => Guarda el rol admin en la base. Las dependencias de FastAPI leen ese rol cuando el usuario
+# entra a una ruta protegida.

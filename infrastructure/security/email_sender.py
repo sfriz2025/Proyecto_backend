@@ -23,8 +23,10 @@ def enviar_enlace_recuperacion(correo: str, token: str) -> None:
     with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=5) as servidor:
         servidor.send_message(mensaje)
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Este archivo arma el enlace de recuperación y lo envía al correo de la cuenta por SMTP.
-# => Si la API se ejecuta con Compose, puedes abrir Mailpit en localhost:8025 y ver el mensaje que genera /auth/recuperar.
+# => Si la API se ejecuta con Compose, puedes abrir Mailpit en localhost:8025 y ver el mensaje que
+# genera /auth/recuperar.

@@ -10,19 +10,23 @@ from infrastructure.security.jwt_service import crear_access_token, crear_token_
 @pytest.fixture
 def tokens(db_session):
     for usuario_id, rol in enumerate(("cliente", "admin"), start=1):
-        db_session.add(CuentaModel(
-            id=usuario_id,
-            nombre_titular="Persona de prueba",
-            correo=f"{rol}@ejemplo.cl",
-            presupuesto_mensual=10000,
-            fecha_creacion=datetime.now(),
-        ))
-        db_session.add(UsuarioModel(
-            id=usuario_id,
-            cuenta_id=usuario_id,
-            rol=rol,
-            password_hash="sin uso en esta prueba",
-        ))
+        db_session.add(
+            CuentaModel(
+                id=usuario_id,
+                nombre_titular="Persona de prueba",
+                correo=f"{rol}@ejemplo.cl",
+                presupuesto_mensual=10000,
+                fecha_creacion=datetime.now(),
+            )
+        )
+        db_session.add(
+            UsuarioModel(
+                id=usuario_id,
+                cuenta_id=usuario_id,
+                rol=rol,
+                password_hash="sin uso en esta prueba",
+            )
+        )
     db_session.commit()
     return (crear_access_token(1), crear_access_token(2))
 
@@ -49,9 +53,10 @@ def test_crud_administrativo(client, tokens, metodo, ruta):
     cliente, _ = tokens
     url = ruta.format(platillo_id=1, producto_id=1, cuenta_id=1, pedido_id=1)
     assert client.request(metodo, url).status_code == 401
-    assert client.request(
-        metodo, url, headers={"Authorization": f"Bearer {cliente}"}
-    ).status_code == 403
+    assert (
+        client.request(metodo, url, headers={"Authorization": f"Bearer {cliente}"}).status_code
+        == 403
+    )
 
     openapi = client.get("/openapi.json").json()
     esquema = openapi["components"]["securitySchemes"]["HTTPBearer"]
@@ -69,9 +74,10 @@ def test_acceso_admin_y_acceso_a_cuenta_propia(client, tokens):
     assert client.get("/cuentas/2", headers=headers).status_code == 403
 
     recuperacion, _, _ = crear_token_recuperacion(1, 10)
-    assert client.get(
-        "/cuentas", headers={"Authorization": f"Bearer {recuperacion}"}
-    ).status_code == 401
+    assert (
+        client.get("/cuentas", headers={"Authorization": f"Bearer {recuperacion}"}).status_code
+        == 401
+    )
 
 
 def test_registro_rechaza_rol_y_asigna_cliente(client, db_session):

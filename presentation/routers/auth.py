@@ -24,8 +24,7 @@ from presentation.schemas.auth_schemas import (
     UsuarioAutenticadoResponse,
 )
 
-
-#-------------------------------------
+# -------------------------------------
 
 
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
@@ -36,9 +35,11 @@ _RESPUESTAS_ERROR = {
     409: {"model": ErrorResponse, "description": "Correo ya registrado"},
     422: {"model": ErrorResponse, "description": "Datos inválidos"},
 }
-#esta parte establece un enrutador de FastAPI para manejar las rutas relacionadas con la autenticación,
+# esta parte establece un enrutador de FastAPI para manejar las rutas relacionadas con la
+# autenticación,
 # incluyendo el prefijo "/auth" y las etiquetas correspondientes para la documentación de la API.
-#-------------------------------------
+# -------------------------------------
+
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(
@@ -48,10 +49,15 @@ def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
         enviar_enlace_recuperacion,
         HASH_FICTICIO_LOGIN,
     )
-#aca se define una función de dependencia que crea una instancia del servicio de autenticación (AuthService)
-# utilizando un repositorio de usuarios basado en SQL y las funciones de hash y verificación de contraseñas,
+
+
+# aca se define una función de dependencia que crea una instancia del servicio de autenticación
+# (AuthService)
+# utilizando un repositorio de usuarios basado en SQL y las funciones de hash y verificación de
+# contraseñas,
 #  así como la función para enviar correos de recuperación de contraseña.
-#-------------------------------------
+# -------------------------------------
+
 
 # El navegador recibe el refresh por Set-Cookie. El access_token se devuelve en el JSON.
 def _poner_refresh(response: Response, token: str, max_age: int) -> None:
@@ -104,9 +110,7 @@ def iniciar_sesion(
     response: Response,
     servicio: AuthService = Depends(get_auth_service),
 ):
-    resultado = servicio.iniciar_sesion(
-        datos.correo, datos.contrasena.get_secret_value()
-    )
+    resultado = servicio.iniciar_sesion(datos.correo, datos.contrasena.get_secret_value())
     _poner_refresh(response, resultado["refresh_token"], resultado["refresh_max_age"])
     return _respuesta_token(resultado)
 
@@ -150,7 +154,9 @@ def renovar_sesion(
     "/logout",
     response_model=MensajeResponse,
     summary="Cerrar sesión",
-    description="Revoca el refresh persistido y elimina la cookie; el access vence en hasta 15 minutos.",
+    description=(
+        "Revoca el refresh persistido y elimina la cookie; el access vence en hasta 15 minutos."
+    ),
 )
 def cerrar_sesion(
     response: Response,
@@ -173,14 +179,19 @@ def cerrar_sesion(
     response_model=MensajeResponse,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Solicitar recuperación de contraseña",
-    description="Envía un enlace de uso único por correo. La respuesta no revela si el correo está registrado.",
+    description=(
+        "Envía un enlace de uso único por correo. "
+        "La respuesta no revela si el correo está registrado."
+    ),
 )
 def solicitar_recuperacion(
     datos: RecuperacionSolicitud,
     servicio: AuthService = Depends(get_auth_service),
 ):
     servicio.solicitar_recuperacion(datos.correo)
-    return {"mensaje": "Si la cuenta existe, enviaremos instrucciones para restablecer la contraseña"}
+    return {
+        "mensaje": ("Si la cuenta existe, enviaremos instrucciones para restablecer la contraseña")
+    }
 
 
 @router.post(
@@ -198,6 +209,7 @@ def restablecer_contrasena(
         datos.token.get_secret_value(), datos.nueva_contrasena.get_secret_value()
     )
     return {"mensaje": "Contraseña actualizada. Inicia sesión nuevamente."}
+
 
 # ----------------------------------------
 # ANOTACIONES | para Cata

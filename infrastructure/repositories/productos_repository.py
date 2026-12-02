@@ -1,7 +1,7 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from domain.productos_domain import Producto
+from domain.productos_domain import Producto, Unidad
 from infrastructure.mappers.producto_mapper import (
     producto_a_dominio,
     producto_a_modelo,
@@ -96,6 +96,36 @@ class ProductoSQLRepository:
             raise
 
         return True
+
+    def listar_por_platillo(
+        self,
+        platillo_id: int,
+        unidad: Unidad | None,
+        ordenar_por: str,
+        direccion: str,
+        pagina: int,
+        limite: int,
+    ) -> tuple[list[Producto], int]:
+        stmt = select(ProductoModel).where(ProductoModel.platillo_id == platillo_id)
+        count_stmt = (
+            select(func.count())
+            .select_from(ProductoModel)
+            .where(ProductoModel.platillo_id == platillo_id)
+        )
+        if unidad is not None:
+            valor_unidad = unidad.value if isinstance(unidad, Unidad) else unidad
+            filtro_unidad = ProductoModel.unidad == valor_unidad
+            stmt = stmt.where(filtro_unidad)
+            count_stmt = count_stmt.where(filtro_unidad)
+
+        total = self.db.scalar(count_stmt) or 0
+        columna = getattr(ProductoModel, ordenar_por)
+        if ordenar_por == "nombre":
+            columna = func.lower(columna)
+        stmt = stmt.order_by(columna.desc() if direccion == "desc" else columna.asc())
+        stmt = stmt.offset((pagina - 1) * limite).limit(limite)
+        modelos = self.db.scalars(stmt).all()
+        return [producto_a_dominio(modelo) for modelo in modelos], total
 
 
 # ----------------------------------------

@@ -10,3 +10,11 @@ ignore = ["B008"]  # Permite Depends(...) en los parámetros de FastAPI
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[tool.coverage.run]
+omit = [
+    "migrations/*",
+    "tests/*",
+    "infrastructure/repositories/in_memory/*",
+    "infrastructure/seed.py",
+]

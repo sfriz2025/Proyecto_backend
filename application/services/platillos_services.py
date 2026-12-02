@@ -1,19 +1,16 @@
 from dataclasses import asdict
 from typing import Optional
 
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
 from application.services.dtos.platillos_dto import ComparacionPlatilloDTO
 from application.services.dtos.platillos_query_dto import PlatilloQuery
 from core.errors import ConflictError, NotFoundError
-from core.pagination import construir_pagina, ordenar, paginar
+from core.pagination import construir_pagina
 from domain.platillos_domain import Platillo
-from infrastructure.database import get_db
-from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
-from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
-from infrastructure.repositories.productos_repository import ProductoSQLRepository
-from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
+from presentation.schemas.platillos_shemas import (
+    PlatilloCreate,
+    PlatilloResponse,
+    PlatilloUpdate,
+)
 
 
 class PlatilloService:
@@ -36,7 +33,9 @@ class PlatilloService:
 
     def _a_response(self, p: Platillo) -> PlatilloResponse:
         comparacion = ComparacionPlatilloDTO(
-            p.ahorro_dinero(), p.ahorro_tiempo_min(), p.es_conveniente()
+            p.ahorro_dinero(),
+            p.ahorro_tiempo_min(),
+            p.es_conveniente(),
         )
         return PlatilloResponse(**asdict(p), **asdict(comparacion))
 
@@ -50,13 +49,10 @@ class PlatilloService:
 
     # ---------- casos de uso ----------
     def listar(self, q: PlatilloQuery) -> dict:
-        """Filtrar -> ordenar -> paginar (en ese orden)."""
-        platillos = self.repo.get_all()
-        if q.categoria:
-            platillos = [p for p in platillos if p.categoria.lower() == q.categoria.lower()]
-        platillos = ordenar(platillos, q.ordenar_por, q.direccion)
-        total = len(platillos)
-        pagina = paginar(platillos, q.pagina, q.limite)
+        """Filtrar -> ordenar -> paginar en base de datos."""
+        pagina, total = self.repo.listar(
+            q.categoria, q.ordenar_por, q.direccion, q.pagina, q.limite
+        )
         return construir_pagina([self._a_response(p) for p in pagina], total, q.pagina, q.limite)
 
     def crear(self, datos: PlatilloCreate) -> PlatilloResponse:
@@ -82,11 +78,3 @@ class PlatilloService:
             raise ConflictError("No se puede eliminar un platillo con pedidos activos")
         self.productos.eliminar_por_platillo(platillo_id)
         self.repo.delete(platillo_id)
-
-
-def get_platillo_service(db: Session = Depends(get_db)) -> PlatilloService:
-    return PlatilloService(
-        repo=PlatilloSQLRepository(db),
-        pedidos=PedidoSQLRepository(db),
-        productos=ProductoSQLRepository(db),
-    )

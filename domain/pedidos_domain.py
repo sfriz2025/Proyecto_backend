@@ -46,8 +46,10 @@ class Pedido:
     def esta_activo(self) -> bool:
         return self.estado in ESTADOS_ACTIVOS
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se define por qué estados puede pasar un pedido, por ejemplo de pendiente a confirmado.
-# => Cuando usamos PATCH /pedidos/{pedido_id}/estado, el servicio usa esta regla para decidir si acepta el cambio.
+# => Cuando usamos PATCH /pedidos/{pedido_id}/estado, el servicio usa esta regla para decidir si
+# acepta el cambio.

@@ -28,9 +28,11 @@ def pedido_a_modelo(pedido: Pedido) -> PedidoModel:
         total=pedido.total,
     )
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Este archivo hace el cambio entre el modelo de SQLAlchemy y el objeto de dominio.
-# => Al consultar, el repositorio lleva la fila al dominio. Pedido agrupa el estado y la modalidad que usa el servicio de /pedidos.
+# => Al consultar, el repositorio lleva la fila al dominio. Pedido agrupa el estado y la modalidad
+# que usa el servicio de /pedidos.
 # => Al guardar, el mapper arma un modelo que SQLAlchemy puede persistir.

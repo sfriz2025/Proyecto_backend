@@ -2,11 +2,16 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from application.services.cuentas_services import CuentaService, get_cuenta_service
+from application.services.cuentas_services import CuentaService
 from application.services.dtos.cuentas_query_dto import CuentaQuery
 from core.errors import ErrorResponse, ForbiddenError
 from core.pagination import Pagina
-from presentation.dependencies import UsuarioActual, get_usuario_actual, requiere_rol
+from presentation.dependencies import (
+    UsuarioActual,
+    get_cuenta_service,
+    get_usuario_actual,
+    requiere_rol,
+)
 from presentation.schemas.cuentas_shemas import (
     CuentaCreate,
     CuentaResponse,
@@ -93,8 +98,6 @@ def resumen_cuenta(
     return service.resumen(cuenta_id)
 
 
-# Cata, el cliente puede consultar su propia cuenta. Solo admin puede modificarla.
-# => La dependencia devuelve 403 si un cliente intenta enviar este PATCH.
 @router.patch(
     "/{cuenta_id}",
     response_model=CuentaResponse,

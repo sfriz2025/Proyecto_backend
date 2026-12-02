@@ -24,7 +24,8 @@ _logger = logging.getLogger(__name__)
 _MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos"
 
 
-# Coordina registro, login, renovación y recuperación usando el repositorio y las funciones de seguridad.
+# Coordina registro, login, renovación y recuperación usando el repositorio y las funciones de
+# seguridad.
 class AuthService:
     def __init__(
         self,
@@ -96,7 +97,8 @@ class AuthService:
         }
 
     def renovar(self, refresh_token: str) -> dict:
-        # Acá llega el refresh de la cookie. Buscamos su hash y cambiamos el valor anterior por uno nuevo.
+        # Acá llega el refresh de la cookie. Buscamos su hash y cambiamos el valor anterior por uno
+        # nuevo.
         # => Si la sesión sigue vigente y el usuario está activo, se firma otro access JWT.
         nuevo_refresh, expira = self._nuevo_refresh()
         estado, usuario_id = self.usuarios.rotar_sesion_refresh(
@@ -123,7 +125,8 @@ class AuthService:
             self.usuarios.revocar_refresh(hash_token(refresh_token), datetime.now(timezone.utc))
 
     def solicitar_recuperacion(self, correo: str) -> None:
-        # Antes de enviar un correo, revisamos el límite de solicitudes y guardamos el permiso de recuperación.
+        # Antes de enviar un correo, revisamos el límite de solicitudes y guardamos el permiso de
+        # recuperación.
         # => El router devuelve el mismo mensaje aunque no haya una cuenta activa para ese correo.
         ahora = datetime.now(timezone.utc)
         correo_normalizado = correo.strip().lower()
@@ -180,9 +183,12 @@ class AuthService:
             "rol": usuario.rol,
         }
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se decide qué pasa en cada flujo de /auth.
-# => Registro crea la cuenta y su acceso. Login revisa la contraseña y entrega un access JWT y un refresh.
-# => Refresh cambia el token de renovación. Recuperación valida el enlace, cambia la contraseña e invalida sesiones anteriores.
+# => Registro crea la cuenta y su acceso. Login revisa la contraseña y entrega un access JWT y un
+# refresh.
+# => Refresh cambia el token de renovación. Recuperación valida el enlace, cambia la contraseña e
+# invalida sesiones anteriores.

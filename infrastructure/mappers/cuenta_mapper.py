@@ -22,9 +22,11 @@ def cuenta_a_modelo(cuenta: Cuenta) -> CuentaModel:
         fecha_creacion=cuenta.fecha_creacion,
     )
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Este archivo hace el cambio entre el modelo de SQLAlchemy y el objeto de dominio.
-# => Al consultar, el repositorio lleva la fila al dominio. Cuenta se usa en las rutas de perfiles y presupuesto.
+# => Al consultar, el repositorio lleva la fila al dominio. Cuenta se usa en las rutas de perfiles y
+# presupuesto.
 # => Al guardar, el mapper arma un modelo que SQLAlchemy puede persistir.

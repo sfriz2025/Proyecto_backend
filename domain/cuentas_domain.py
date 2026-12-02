@@ -13,6 +13,7 @@ class Cuenta:
     presupuesto_mensual: float
     fecha_creacion: datetime
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------

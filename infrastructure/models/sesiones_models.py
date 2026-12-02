@@ -42,9 +42,11 @@ class LimiteRecuperacionModel(Base):
     correo_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     solicitada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Estas tres tablas ayudan a llevar el control de renovación y recuperación.
 # => sesiones_refresh guarda hashes y familias de renovación.
-# => recuperaciones_contrasena registra si el enlace ya se usó. limites_recuperacion guarda cuándo se pidió por última vez.
+# => recuperaciones_contrasena registra si el enlace ya se usó. limites_recuperacion guarda cuándo
+# se pidió por última vez.

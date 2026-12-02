@@ -1,7 +1,9 @@
 import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
+import os
 
+os.environ.setdefault("JWT_SECRET", "clave-solo-para-tests-locales-de-al-menos-32-caracteres")
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event

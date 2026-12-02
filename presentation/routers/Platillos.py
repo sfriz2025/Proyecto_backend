@@ -1,11 +1,17 @@
 from typing import Literal, Optional
+
 from fastapi import APIRouter, Depends, Path, Query, Response, status
+
 from application.services.dtos.platillos_query_dto import PlatilloQuery
-from application.services.platillos_services import PlatilloService, get_platillo_service
+from application.services.platillos_services import PlatilloService
 from core.errors import ErrorResponse
 from core.pagination import Pagina
-from presentation.dependencies import requiere_rol
-from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
+from presentation.dependencies import get_platillo_service, requiere_rol
+from presentation.schemas.platillos_shemas import (
+    PlatilloCreate,
+    PlatilloResponse,
+    PlatilloUpdate,
+)
 
 router = APIRouter(prefix="/platillos", tags=["Platillos"])
 
@@ -22,7 +28,7 @@ RAUTH = {
     "",
     response_model=Pagina[PlatilloResponse],
     summary="Listar platillos",
-    description="Devuelve el detalle de un platillo activo y su comparación de costo y tiempo entre restaurante y casa.",
+    description="Filtra por categoría, ordena y pagina (en ese orden).",
     responses=R422,
 )
 def listar_platillos(
@@ -58,6 +64,10 @@ def crear_platillo(
     "/{platillo_id}",
     response_model=PlatilloResponse,
     summary="Obtener platillo por ID",
+    description=(
+        "Devuelve el detalle de un platillo activo y su comparación "
+        "de costo y tiempo entre restaurante y casa."
+    ),
     responses={**R404, **R422},
 )
 def obtener_platillo(

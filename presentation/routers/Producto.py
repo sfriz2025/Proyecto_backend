@@ -3,11 +3,11 @@ from typing import Literal, Optional
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from application.services.dtos.productos_query_dto import ProductoQuery
-from application.services.productos_service import ProductoService, get_producto_service
+from application.services.productos_service import ProductoService
 from core.errors import ErrorResponse
 from core.pagination import Pagina
 from domain.productos_domain import Unidad
-from presentation.dependencies import requiere_rol
+from presentation.dependencies import get_producto_service, requiere_rol
 from presentation.schemas.producto_shemas import ProductoCreate, ProductoResponse
 
 router = APIRouter(tags=["Productos"])
@@ -30,7 +30,9 @@ RAUTH = {
 def listar_productos(
     platillo_id: int = Path(..., ge=1),
     unidad: Optional[Unidad] = Query(None),
-    ordenar_por: Literal["id", "nombre", "cantidad", "precio_unitario"] = Query("id"),
+    ordenar_por: Literal[
+        "id", "nombre", "cantidad", "precio_unitario"
+    ] = Query("id"),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
