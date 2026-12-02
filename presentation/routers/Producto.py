@@ -2,12 +2,12 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
+from application.services.dtos.productos_query_dto import ProductoQuery
+from application.services.productos_service import ProductoService, get_producto_service
 from core.errors import ErrorResponse
 from core.pagination import Pagina
 from domain.productos_domain import Unidad
 from presentation.schemas.producto_shemas import ProductoCreate, ProductoResponse
-from application.services.dtos.productos_query_dto import ProductoQuery
-from application.services.productos_service import ProductoService, get_producto_service
 
 router = APIRouter(tags=["Productos"])
 

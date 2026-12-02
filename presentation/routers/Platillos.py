@@ -1,12 +1,10 @@
 from typing import Literal, Optional
-
 from fastapi import APIRouter, Depends, Path, Query, Response, status
-
+from application.services.dtos.platillos_query_dto import PlatilloQuery
+from application.services.platillos_services import PlatilloService, get_platillo_service
 from core.errors import ErrorResponse
 from core.pagination import Pagina
 from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
-from application.services.dtos.platillos_query_dto import PlatilloQuery
-from application.services.platillos_services import PlatilloService, get_platillo_service
 
 router = APIRouter(prefix="/platillos", tags=["Platillos"])
 
@@ -19,12 +17,14 @@ R422 = {422: {"model": ErrorResponse, "description": "Datos inválidos"}}
     "",
     response_model=Pagina[PlatilloResponse],
     summary="Listar platillos",
-    description="Filtra por categoría, ordena y pagina (en ese orden).",
+    description="Devuelve el detalle de un platillo activo y su comparación de costo y tiempo entre restaurante y casa.",
     responses=R422,
 )
 def listar_platillos(
     categoria: Optional[str] = Query(None, description="Categoría exacta", examples=["pastas"]),
-    ordenar_por: Literal["id", "nombre", "precio_restaurante", "tiempo_restaurante_min"] = Query("id"),
+    ordenar_por: Literal["id", "nombre", "precio_restaurante", "tiempo_restaurante_min"] = Query(
+        "id"
+    ),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),

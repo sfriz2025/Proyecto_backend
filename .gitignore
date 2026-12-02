@@ -14,3 +14,9 @@ env/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+#CI
+.ruff_cache
+
+#Tests
+.pytest_cache

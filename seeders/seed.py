@@ -25,9 +25,7 @@ def seed() -> None:
         ]
         cuentas: dict[str, CuentaModel] = {}
         for datos in cuentas_demo:
-            cuenta = db.scalar(
-                select(CuentaModel).where(CuentaModel.correo == datos["correo"])
-            )
+            cuenta = db.scalar(select(CuentaModel).where(CuentaModel.correo == datos["correo"]))
             if cuenta is None:
                 cuenta = CuentaModel(**datos, fecha_creacion=datetime.now())
                 db.add(cuenta)

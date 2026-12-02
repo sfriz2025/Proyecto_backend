@@ -32,7 +32,25 @@ class PlatilloUpdate(BaseModel):
 
 
 class PlatilloResponse(PlatilloBase):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "nombre": "Hamburguesa Casera",
+                    "categoria": "comida_rapida",
+                    "precio_restaurante": 8500.0,
+                    "tiempo_restaurante_min": 15,
+                    "costo_estimado_casa": 11000.0,
+                    "tiempo_casa_min": 45,
+                    "ahorro_dinero": 2500.0,
+                    "ahorro_tiempo_min": 30,
+                    "es_conveniente": True,
+                }
+            ]
+        },
+    )
 
     id: int
     # Campos calculados por la lógica de negocio

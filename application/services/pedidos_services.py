@@ -1,20 +1,20 @@
 from dataclasses import asdict
 from datetime import datetime
-from typing import Optional
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
-from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
-from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
+
+from application.services.dtos.pedidos_dto import CalculoPedidoDTO
+from application.services.dtos.pedidos_query_dto import PedidoQuery
 from core.errors import BusinessRuleError, NotFoundError
 from core.pagination import construir_pagina, ordenar, paginar
 from domain.pedidos_domain import EstadoPedido, Modalidad, Pedido
 from domain.platillos_domain import Platillo
 from infrastructure.database import get_db
 from infrastructure.repositories.cuentas_repository import CuentaSQLRepository
+from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
+from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
 from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoResponse
-from application.services.dtos.pedidos_dto import CalculoPedidoDTO
-from application.services.dtos.pedidos_query_dto import PedidoQuery
 
 
 class PedidoService:

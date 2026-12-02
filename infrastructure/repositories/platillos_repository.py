@@ -1,7 +1,6 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-
 from domain.platillos_domain import Platillo
 from infrastructure.mappers.platillo_mapper import (
     platillo_a_dominio,

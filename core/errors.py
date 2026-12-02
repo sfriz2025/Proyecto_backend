@@ -1,4 +1,5 @@
 """Errores controlados de la API y formato JSON uniforme (sección 5.4 de la pauta)."""
+
 from typing import Any, List, Optional
 
 from fastapi import FastAPI, Request
@@ -14,7 +15,7 @@ class ErrorCuerpo(BaseModel):
     message: str
     details: List[Any] = Field(default_factory=list)
 
-    
+
 class ErrorResponse(BaseModel):
     error: ErrorCuerpo
 
@@ -28,7 +29,6 @@ class AppError(Exception):
         super().__init__(message)
         self.message = message
         self.details = details if details is not None else []
-
 
 
 class NotFoundError(AppError):
@@ -50,7 +50,13 @@ class BusinessRuleError(AppError):
 def _respuesta(status_code: int, code: str, message: str, details: Optional[List[Any]] = None):
     return JSONResponse(
         status_code=status_code,
-        content={"error": {"code": code, "message": message, "details": details if details is not None else []}},
+        content={
+            "error": {
+                "code": code,
+                "message": message,
+                "details": details if details is not None else [],
+            }
+        },
     )
 
 
@@ -72,4 +78,6 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _manejar_http(request: Request, exc: StarletteHTTPException):
         codigos = {404: "RESOURCE_NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}
-        return _respuesta(exc.status_code, codigos.get(exc.status_code, "HTTP_ERROR"), str(exc.detail))
+        return _respuesta(
+            exc.status_code, codigos.get(exc.status_code, "HTTP_ERROR"), str(exc.detail)
+        )

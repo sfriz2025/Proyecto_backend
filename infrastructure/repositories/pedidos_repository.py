@@ -8,6 +8,7 @@ from infrastructure.mappers.pedido_mapper import (
 )
 from infrastructure.models import PedidoModel
 
+
 class PedidoSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -41,7 +42,6 @@ class PedidoSQLRepository:
         modelo = self.db.get(PedidoModel, pedido_id)
         if modelo is None:
             return None
-
 
         modelo.cuenta_id = pedido.cuenta_id
         modelo.platillo_id = pedido.platillo_id
@@ -84,7 +84,6 @@ class PedidoSQLRepository:
             .limit(1)
         )
         return self.db.scalar(consulta) is not None
-
 
     def tiene_activos_de_platillo(self, platillo_id: int) -> bool:
         estados_activos = [

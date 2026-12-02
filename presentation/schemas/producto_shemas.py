@@ -11,7 +11,22 @@ class ProductoCreate(BaseModel):
 
 
 class ProductoResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "platillo_id": 1,
+                    "nombre": "Queso rallado",
+                    "cantidad": 200.0,
+                    "unidad": "g",
+                    "precio_unitario": 4.5,
+                    "costo_total": 900.0,
+                }
+            ]
+        },
+    )
 
     id: int
     platillo_id: int

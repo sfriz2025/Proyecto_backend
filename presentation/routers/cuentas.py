@@ -1,7 +1,7 @@
 from typing import Literal, Optional
-
 from fastapi import APIRouter, Depends, Path, Query, Response, status
-
+from application.services.cuentas_services import CuentaService, get_cuenta_service
+from application.services.dtos.cuentas_query_dto import CuentaQuery
 from core.errors import ErrorResponse
 from core.pagination import Pagina
 from presentation.schemas.cuentas_shemas import (
@@ -10,8 +10,6 @@ from presentation.schemas.cuentas_shemas import (
     CuentaUpdate,
     ResumenCuentaResponse,
 )
-from application.services.cuentas_services import CuentaService, get_cuenta_service
-from application.services.dtos.cuentas_query_dto import CuentaQuery
 
 router = APIRouter(prefix="/cuentas", tags=["Cuentas"])
 
@@ -24,12 +22,14 @@ R422 = {422: {"model": ErrorResponse, "description": "Datos inválidos"}}
     "",
     response_model=Pagina[CuentaResponse],
     summary="Listar cuentas",
-    description="Filtra por texto en el nombre del titular, ordena y pagina (en ese orden).",
+    description="Devuelve el detalle de una cuenta específica. Un cliente solo puede consultar su propia cuenta; admin puede consultar cualquiera.",
     responses=R422,
 )
 def listar_cuentas(
     nombre: Optional[str] = Query(None, description="Texto contenido en el nombre del titular"),
-    ordenar_por: Literal["id", "nombre_titular", "presupuesto_mensual", "fecha_creacion"] = Query("id"),
+    ordenar_por: Literal["id", "nombre_titular", "presupuesto_mensual", "fecha_creacion"] = Query(
+        "id"
+    ),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),

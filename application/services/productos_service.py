@@ -1,18 +1,20 @@
+from dataclasses import asdict
+
 from fastapi import Depends
 from sqlalchemy.orm import Session
-from infrastructure.database import get_db
-from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
-from infrastructure.repositories.productos_repository import ProductoSQLRepository
-from dataclasses import asdict
-from typing import Optional
+
+from application.services.dtos.productos_query_dto import ProductoQuery
 from core.errors import NotFoundError
 from core.pagination import construir_pagina, ordenar, paginar
 from domain.productos_domain import Producto
+from infrastructure.database import get_db
+from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
+from infrastructure.repositories.productos_repository import ProductoSQLRepository
 from presentation.schemas.producto_shemas import ProductoCreate, ProductoResponse
-from application.services.dtos.productos_query_dto import ProductoQuery
-#Los imports traen las clases y funciones necesarias para interactuar con la base de datos,
-#manejar errores, paginación y definir los esquemas de datos para los productos.
-#-----------------------------
+
+# Los imports traen las clases y funciones necesarias para interactuar con la base de datos,
+# manejar errores, paginación y definir los esquemas de datos para los productos.
+# -----------------------------
 
 
 class ProductoService:
@@ -57,7 +59,8 @@ def get_producto_service(db: Session = Depends(get_db)) -> ProductoService:
         platillos=PlatilloSQLRepository(db),
     )
 
-#-----------------------------
+
+# -----------------------------
 # ANOTACIONES:
 # 1. La clase ProductoService es un servicio que maneja la lógica de negocio relacionada
 #    con los productos. Proporciona métodos para listar, crear y eliminar productos.

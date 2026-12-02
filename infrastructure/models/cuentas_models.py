@@ -1,9 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Float, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from infrastructure.database import Base
+
+if TYPE_CHECKING:
+    from infrastructure.models.pedidos_models import PedidoModel
 
 
 class CuentaModel(Base):

@@ -2,12 +2,12 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, status
 
+from application.services.dtos.pedidos_query_dto import PedidoQuery
+from application.services.pedidos_services import PedidoService, get_pedido_service
 from core.errors import ErrorResponse
 from core.pagination import Pagina
 from domain.pedidos_domain import EstadoPedido
 from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoEstadoUpdate, PedidoResponse
-from application.services.dtos.pedidos_query_dto import PedidoQuery
-from application.services.pedidos_services import PedidoService, get_pedido_service
 
 router = APIRouter(prefix="/pedidos", tags=["Pedidos"])
 
@@ -55,6 +55,7 @@ def crear_pedido(datos: PedidoCreate, service: PedidoService = Depends(get_pedid
     "/{pedido_id}",
     response_model=PedidoResponse,
     summary="Obtener pedido por ID",
+    description="Devuelve el detalle de un pedido por su ID. Un cliente solo puede consultar pedidos asociados a su cuenta.",
     responses={**R404, **R422},
 )
 def obtener_pedido(
@@ -68,7 +69,10 @@ def obtener_pedido(
     "/{pedido_id}/estado",
     response_model=PedidoResponse,
     summary="Cambiar estado del pedido",
-    description="Flujo permitido: pendiente → confirmado → entregado. Se puede cancelar desde pendiente o confirmado.",
+    description=(
+        "Flujo permitido: pendiente → confirmado → entregado. "
+        "Se puede cancelar desde pendiente o confirmado."
+    ),
     responses={**R400, **R404, **R422},
 )
 def cambiar_estado_pedido(
@@ -83,7 +87,10 @@ def cambiar_estado_pedido(
     "/{pedido_id}",
     response_model=PedidoResponse,
     summary="Cancelar pedido",
-    description="Cancela el pedido (queda registrado como 'cancelado'). Solo si está pendiente o confirmado.",
+    description=(
+        "Cancela el pedido (queda registrado como 'cancelado'). "
+        "Solo si está pendiente o confirmado."
+    ),
     responses={**R400, **R404, **R422},
 )
 def cancelar_pedido(

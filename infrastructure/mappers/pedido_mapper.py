@@ -14,6 +14,7 @@ def pedido_a_dominio(modelo: PedidoModel) -> Pedido:
         total=modelo.total,
     )
 
+
 def pedido_a_modelo(pedido: Pedido) -> PedidoModel:
     return PedidoModel(
         id=pedido.id if pedido.id > 0 else None,

@@ -2,23 +2,23 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Optional
 
-from core.errors import BusinessRuleError, ConflictError, NotFoundError
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from application.services.dtos.cuentas_dto import ResumenGastoDTO
+from application.services.dtos.cuentas_query_dto import CuentaQuery
+from core.errors import BusinessRuleError, ConflictError, NotFoundError
 from core.pagination import construir_pagina, ordenar, paginar
 from domain.cuentas_domain import Cuenta
 from infrastructure.database import get_db
 from infrastructure.repositories.cuentas_repository import CuentaSQLRepository
+from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
 from presentation.schemas.cuentas_shemas import (
     CuentaCreate,
     CuentaResponse,
     CuentaUpdate,
     ResumenCuentaResponse,
 )
-from application.services.dtos.cuentas_dto import ResumenGastoDTO
-from application.services.dtos.cuentas_query_dto import CuentaQuery
-from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
 
 
 class CuentaService:
@@ -49,9 +49,7 @@ class CuentaService:
     def listar(self, q: CuentaQuery) -> dict:
         listar_sql = getattr(self.repo, "listar", None)
         if listar_sql is not None:
-            pagina, total = listar_sql(
-                q.nombre, q.ordenar_por, q.direccion, q.pagina, q.limite
-            )
+            pagina, total = listar_sql(q.nombre, q.ordenar_por, q.direccion, q.pagina, q.limite)
         else:
             cuentas = self.repo.get_all()
             if q.nombre:

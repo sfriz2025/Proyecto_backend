@@ -34,7 +34,5 @@ class PlatilloModel(Base):
         server_default=true(),
     )
 
-    productos: Mapped[list["ProductoModel"]] = relationship(
-        back_populates="platillo"
-    )
+    productos: Mapped[list["ProductoModel"]] = relationship(back_populates="platillo")
     pedidos: Mapped[list["PedidoModel"]] = relationship(back_populates="platillo")

@@ -1,19 +1,19 @@
 from dataclasses import asdict
 from typing import Optional
+
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from application.services.dtos.platillos_dto import ComparacionPlatilloDTO
+from application.services.dtos.platillos_query_dto import PlatilloQuery
+from core.errors import ConflictError, NotFoundError
+from core.pagination import construir_pagina, ordenar, paginar
+from domain.platillos_domain import Platillo
 from infrastructure.database import get_db
 from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
 from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
 from infrastructure.repositories.productos_repository import ProductoSQLRepository
-
-from core.errors import ConflictError, NotFoundError
-from core.pagination import construir_pagina, ordenar, paginar
-from domain.platillos_domain import Platillo
 from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
-from application.services.dtos.platillos_dto import ComparacionPlatilloDTO
-from application.services.dtos.platillos_query_dto import PlatilloQuery
 
 
 class PlatilloService:
@@ -35,7 +35,9 @@ class PlatilloService:
         return platillo
 
     def _a_response(self, p: Platillo) -> PlatilloResponse:
-        comparacion = ComparacionPlatilloDTO(p.ahorro_dinero(), p.ahorro_tiempo_min(), p.es_conveniente())
+        comparacion = ComparacionPlatilloDTO(
+            p.ahorro_dinero(), p.ahorro_tiempo_min(), p.es_conveniente()
+        )
         return PlatilloResponse(**asdict(p), **asdict(comparacion))
 
     def _validar_nombre_unico(self, nombre: str, ignorar_id: Optional[int] = None) -> None:
