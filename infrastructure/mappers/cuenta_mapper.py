@@ -2,6 +2,7 @@ from domain.cuentas_domain import Cuenta
 from infrastructure.models import CuentaModel
 
 
+# Traduce entre la fila SQLAlchemy y la Cuenta que maneja el servicio de /cuentas.
 def cuenta_a_dominio(modelo: CuentaModel) -> Cuenta:
     return Cuenta(
         id=modelo.id,
@@ -20,3 +21,10 @@ def cuenta_a_modelo(cuenta: Cuenta) -> CuentaModel:
         presupuesto_mensual=cuenta.presupuesto_mensual,
         fecha_creacion=cuenta.fecha_creacion,
     )
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Este archivo hace el cambio entre el modelo de SQLAlchemy y el objeto de dominio.
+# => Al consultar, el repositorio lleva la fila al dominio. Cuenta se usa en las rutas de perfiles y presupuesto.
+# => Al guardar, el mapper arma un modelo que SQLAlchemy puede persistir.

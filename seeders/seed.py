@@ -8,6 +8,7 @@ from infrastructure.database import SessionLocal
 from infrastructure.models import CuentaModel, PedidoModel, PlatilloModel, ProductoModel
 
 
+# Carga datos de ejemplo que se pueden consultar desde los endpoints correspondientes.
 def seed() -> None:
     """Crea dos registros por entidad sin duplicarlos al volver a ejecutar el script."""
     with SessionLocal.begin() as db:
@@ -127,3 +128,9 @@ def seed() -> None:
 
 if __name__ == "__main__":
     seed()
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Este script prepara datos con los que podemos explicar la API en la demo.
+# => Carga cuentas de ejemplo, platillos, ingredientes y pedidos. Las cuentas del seeder son perfiles de ejemplo.

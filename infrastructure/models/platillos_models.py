@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from infrastructure.database import Base
 
 
+# La tabla platillos guarda los datos base de la comparación entre restaurante y casa.
 class PlatilloModel(Base):
     __tablename__ = "platillos"
     __table_args__ = (
@@ -36,3 +37,9 @@ class PlatilloModel(Base):
 
     productos: Mapped[list["ProductoModel"]] = relationship(back_populates="platillo")
     pedidos: Mapped[list["PedidoModel"]] = relationship(back_populates="platillo")
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá se guardan los datos que necesita el dominio para comparar restaurante y casa.
+# => La marca de borrado permite sacar el platillo del catálogo activo conservando sus datos para el historial.

@@ -9,6 +9,7 @@ from infrastructure.mappers.platillo_mapper import (
 from infrastructure.models import PlatilloModel
 
 
+# Carga platillos activos y aplica el borrado lógico que afecta su visibilidad en /platillos.
 class PlatilloSQLRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -93,3 +94,9 @@ class PlatilloSQLRepository:
             raise
 
         return True
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Cuando se pide el catálogo, el repositorio trae los platillos activos de la base de datos.
+# => El servicio que atiende GET /platillos aplica filtros, orden y paginación después de recibirlos.

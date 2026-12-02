@@ -4,6 +4,7 @@ from application.services.dtos.platillos_query_dto import PlatilloQuery
 from application.services.platillos_services import PlatilloService, get_platillo_service
 from core.errors import ErrorResponse
 from core.pagination import Pagina
+from presentation.dependencies import requiere_rol
 from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
 
 router = APIRouter(prefix="/platillos", tags=["Platillos"])
@@ -11,6 +12,10 @@ router = APIRouter(prefix="/platillos", tags=["Platillos"])
 R404 = {404: {"model": ErrorResponse, "description": "El platillo no existe"}}
 R409 = {409: {"model": ErrorResponse, "description": "Conflicto con el estado actual"}}
 R422 = {422: {"model": ErrorResponse, "description": "Datos inválidos"}}
+RAUTH = {
+    401: {"model": ErrorResponse, "description": "Autenticación requerida"},
+    403: {"model": ErrorResponse, "description": "Se requiere rol admin"},
+}
 
 
 @router.get(
@@ -38,10 +43,14 @@ def listar_platillos(
     response_model=PlatilloResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crear platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Crea un platillo. El nombre no puede repetirse.",
-    responses={**R409, **R422},
+    responses={**RAUTH, **R409, **R422},
 )
-def crear_platillo(datos: PlatilloCreate, service: PlatilloService = Depends(get_platillo_service)):
+def crear_platillo(
+    datos: PlatilloCreate,
+    service: PlatilloService = Depends(get_platillo_service),
+):
     return service.crear(datos)
 
 
@@ -62,8 +71,9 @@ def obtener_platillo(
     "/{platillo_id}",
     response_model=PlatilloResponse,
     summary="Actualizar platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="Actualiza solo los campos enviados.",
-    responses={**R404, **R409, **R422},
+    responses={**RAUTH, **R404, **R409, **R422},
 )
 def actualizar_platillo(
     datos: PlatilloUpdate,
@@ -78,8 +88,9 @@ def actualizar_platillo(
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     summary="Eliminar platillo",
+    dependencies=[Depends(requiere_rol("admin"))],
     description="No se puede eliminar un platillo con pedidos activos.",
-    responses={**R404, **R409},
+    responses={**RAUTH, **R404, **R409},
 )
 def eliminar_platillo(
     platillo_id: int = Path(..., ge=1),

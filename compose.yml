@@ -1,4 +1,5 @@
 services:
+  # PostgreSQL usa el puerto 5432 en la red de Compose y expone el 5433 en la máquina.
   db:
     image: postgres:16
     container_name: foodcart_db
@@ -16,25 +17,61 @@ services:
       timeout: 5s
       retries: 10
 
+  # La API espera a PostgreSQL y se publica en el puerto 8000, incluido /docs.
   api:
     build:
       context: .
-      dockerfile: DockerFile
+      dockerfile: Dockerfile
     container_name: foodcart_api
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el archivo .env}
+      ACCESS_TOKEN_MINUTOS: ${ACCESS_TOKEN_MINUTOS:-15}
+      REFRESH_TOKEN_DIAS: ${REFRESH_TOKEN_DIAS:-7}
+      RECUPERACION_TOKEN_MINUTOS: ${RECUPERACION_TOKEN_MINUTOS:-20}
+      LOGIN_MAX_INTENTOS: ${LOGIN_MAX_INTENTOS:-5}
+      LOGIN_BLOQUEO_MINUTOS: ${LOGIN_BLOQUEO_MINUTOS:-15}
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-false}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_FROM: ${SMTP_FROM:-no-reply@foodcart.local}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-http://localhost:3000/reset-password}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     ports:
       - "8000:8000"
+    # Docker marca la API como disponible cuando Uvicorn ya responde por HTTP.
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
+  # Adminer permite inspeccionar las tablas desde el navegador en el puerto 8080.
   adminer:
     image: adminer
     ports:
       - "8080:8080"
     depends_on:
       - db
+  # Mailpit recibe los correos de recuperación y muestra su bandeja en localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
+# Conserva los datos de PostgreSQL entre recreaciones de los contenedores.
 volumes:
   pgdata:
+
+# ----------------------------------------
+# ANOTACIONES | para Cata
+# ----------------------------------------
+# Acá levantamos juntos los servicios del entorno de desarrollo.
+# => La API se conecta a PostgreSQL usando db:5432. Desde el equipo usamos localhost:5433.
+# => En el navegador, /docs va por el puerto 8000, Adminer por el 8080 y Mailpit por el 8025.
