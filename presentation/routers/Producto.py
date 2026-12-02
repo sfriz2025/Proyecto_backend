@@ -30,9 +30,7 @@ RAUTH = {
 def listar_productos(
     platillo_id: int = Path(..., ge=1),
     unidad: Optional[Unidad] = Query(None),
-    ordenar_por: Literal[
-        "id", "nombre", "cantidad", "precio_unitario"
-    ] = Query("id"),
+    ordenar_por: Literal["id", "nombre", "cantidad", "precio_unitario"] = Query("id"),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
