@@ -35,13 +35,13 @@ class PlatilloModel(Base):
         server_default=true(),
     )
 
-    productos: Mapped[list["ProductoModel"]] = relationship(
-        back_populates="platillo"
-    )
+    productos: Mapped[list["ProductoModel"]] = relationship(back_populates="platillo")
     pedidos: Mapped[list["PedidoModel"]] = relationship(back_populates="platillo")
+
 
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se guardan los datos que necesita el dominio para comparar restaurante y casa.
-# => La marca de borrado permite sacar el platillo del catálogo activo conservando sus datos para el historial.
+# => La marca de borrado permite sacar el platillo del catálogo activo conservando sus datos para el
+# historial.

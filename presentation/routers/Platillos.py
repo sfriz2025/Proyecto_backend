@@ -2,12 +2,16 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
+from application.services.dtos.platillos_query_dto import PlatilloQuery
+from application.services.platillos_services import PlatilloService
 from core.errors import ErrorResponse
 from core.pagination import Pagina
-from presentation.dependencies import requiere_rol
-from presentation.schemas.platillos_shemas import PlatilloCreate, PlatilloResponse, PlatilloUpdate
-from application.services.dtos.platillos_query_dto import PlatilloQuery
-from application.services.platillos_services import PlatilloService, get_platillo_service
+from presentation.dependencies import get_platillo_service, requiere_rol
+from presentation.schemas.platillos_shemas import (
+    PlatilloCreate,
+    PlatilloResponse,
+    PlatilloUpdate,
+)
 
 router = APIRouter(prefix="/platillos", tags=["Platillos"])
 
@@ -29,7 +33,9 @@ RAUTH = {
 )
 def listar_platillos(
     categoria: Optional[str] = Query(None, description="Categoría exacta", examples=["pastas"]),
-    ordenar_por: Literal["id", "nombre", "precio_restaurante", "tiempo_restaurante_min"] = Query("id"),
+    ordenar_por: Literal["id", "nombre", "precio_restaurante", "tiempo_restaurante_min"] = Query(
+        "id"
+    ),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
@@ -58,6 +64,10 @@ def crear_platillo(
     "/{platillo_id}",
     response_model=PlatilloResponse,
     summary="Obtener platillo por ID",
+    description=(
+        "Devuelve el detalle de un platillo activo y su comparación "
+        "de costo y tiempo entre restaurante y casa."
+    ),
     responses={**R404, **R422},
 )
 def obtener_platillo(

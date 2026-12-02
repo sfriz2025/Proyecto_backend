@@ -2,23 +2,17 @@ from dataclasses import asdict
 from datetime import datetime
 from typing import Optional
 
+from application.services.dtos.cuentas_dto import ResumenGastoDTO
+from application.services.dtos.cuentas_query_dto import CuentaQuery
 from core.errors import BusinessRuleError, ConflictError, NotFoundError
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
-from core.pagination import construir_pagina, ordenar, paginar
+from core.pagination import construir_pagina
 from domain.cuentas_domain import Cuenta
-from infrastructure.database import get_db
-from infrastructure.repositories.cuentas_repository import CuentaSQLRepository
 from presentation.schemas.cuentas_shemas import (
     CuentaCreate,
     CuentaResponse,
     CuentaUpdate,
     ResumenCuentaResponse,
 )
-from application.services.dtos.cuentas_dto import ResumenGastoDTO
-from application.services.dtos.cuentas_query_dto import CuentaQuery
-from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
 
 
 class CuentaService:
@@ -47,18 +41,7 @@ class CuentaService:
 
     # ---------- casos de uso ----------
     def listar(self, q: CuentaQuery) -> dict:
-        listar_sql = getattr(self.repo, "listar", None)
-        if listar_sql is not None:
-            pagina, total = listar_sql(
-                q.nombre, q.ordenar_por, q.direccion, q.pagina, q.limite
-            )
-        else:
-            cuentas = self.repo.get_all()
-            if q.nombre:
-                cuentas = [c for c in cuentas if q.nombre.lower() in c.nombre_titular.lower()]
-            cuentas = ordenar(cuentas, q.ordenar_por, q.direccion)
-            total = len(cuentas)
-            pagina = paginar(cuentas, q.pagina, q.limite)
+        pagina, total = self.repo.listar(q.nombre, q.ordenar_por, q.direccion, q.pagina, q.limite)
         items = [CuentaResponse.model_validate(c) for c in pagina]
         return construir_pagina(items, total, q.pagina, q.limite)
 
@@ -121,10 +104,3 @@ class CuentaService:
             disponible=round(cuenta.presupuesto_mensual - gasto, 2),
         )
         return ResumenCuentaResponse(**asdict(dto))
-
-
-def get_cuenta_service(db: Session = Depends(get_db)) -> CuentaService:
-    return CuentaService(
-        repo=CuentaSQLRepository(db),
-        pedidos=PedidoSQLRepository(db),
-    )

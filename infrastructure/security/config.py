@@ -15,20 +15,21 @@ REFRESH_COOKIE_SECURE = os.getenv("REFRESH_COOKIE_SECURE", "false").lower() == "
 SMTP_HOST = os.getenv("SMTP_HOST", "localhost")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "1025"))
 SMTP_FROM = os.getenv("SMTP_FROM", "no-reply@foodcart.local")
-PASSWORD_RESET_URL = os.getenv(
-    "PASSWORD_RESET_URL", "http://localhost:3000/reset-password"
-)
+PASSWORD_RESET_URL = os.getenv("PASSWORD_RESET_URL", "http://localhost:3000/reset-password")
 
 if len(JWT_SECRET) < 32:
     raise RuntimeError("JWT_SECRET debe tener al menos 32 caracteres y configurarse en el entorno.")
 
-if min(
-    ACCESS_TOKEN_MINUTOS,
-    REFRESH_TOKEN_DIAS,
-    RECUPERACION_TOKEN_MINUTOS,
-    LOGIN_MAX_INTENTOS,
-    LOGIN_BLOQUEO_MINUTOS,
-) <= 0:
+if (
+    min(
+        ACCESS_TOKEN_MINUTOS,
+        REFRESH_TOKEN_DIAS,
+        RECUPERACION_TOKEN_MINUTOS,
+        LOGIN_MAX_INTENTOS,
+        LOGIN_BLOQUEO_MINUTOS,
+    )
+    <= 0
+):
     raise ValueError("Los tiempos y límites de autenticación deben ser mayores que cero.")
 
 CORS_ORIGINS = [
@@ -41,5 +42,6 @@ CORS_ORIGINS = [
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se leen los valores que controlan la autenticación.
-# => JWT_SECRET permite firmar y verificar. Los tiempos definen cuánto duran los tokens y cuánto puede durar un bloqueo.
+# => JWT_SECRET permite firmar y verificar. Los tiempos definen cuánto duran los tokens y cuánto
+# puede durar un bloqueo.
 # => SMTP configura el envío de recuperación y CORS indica qué orígenes acepta la API.

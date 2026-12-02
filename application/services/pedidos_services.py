@@ -1,20 +1,13 @@
 from dataclasses import asdict
 from datetime import datetime
-from typing import Optional
 
-from fastapi import Depends
-from sqlalchemy.orm import Session
-from infrastructure.repositories.pedidos_repository import PedidoSQLRepository
-from infrastructure.repositories.platillos_repository import PlatilloSQLRepository
-from core.errors import BusinessRuleError, NotFoundError
-from core.pagination import construir_pagina, ordenar, paginar
-from domain.pedidos_domain import EstadoPedido, Modalidad, Pedido
-from domain.platillos_domain import Platillo
-from infrastructure.database import get_db
-from infrastructure.repositories.cuentas_repository import CuentaSQLRepository
-from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoResponse
 from application.services.dtos.pedidos_dto import CalculoPedidoDTO
 from application.services.dtos.pedidos_query_dto import PedidoQuery
+from core.errors import BusinessRuleError, NotFoundError
+from core.pagination import construir_pagina
+from domain.pedidos_domain import EstadoPedido, Modalidad, Pedido
+from domain.platillos_domain import Platillo
+from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoResponse
 
 
 class PedidoService:
@@ -46,14 +39,9 @@ class PedidoService:
 
     # ---------- casos de uso ----------
     def listar(self, q: PedidoQuery) -> dict:
-        pedidos = self.repo.get_all()
-        if q.estado is not None:
-            pedidos = [p for p in pedidos if p.estado == q.estado]
-        if q.cuenta_id is not None:
-            pedidos = [p for p in pedidos if p.cuenta_id == q.cuenta_id]
-        pedidos = ordenar(pedidos, q.ordenar_por, q.direccion)
-        total = len(pedidos)
-        pagina = paginar(pedidos, q.pagina, q.limite)
+        pagina, total = self.repo.listar(
+            q.estado, q.cuenta_id, q.ordenar_por, q.direccion, q.pagina, q.limite
+        )
         items = [PedidoResponse(**asdict(p)) for p in pagina]
         return construir_pagina(items, total, q.pagina, q.limite)
 
@@ -117,11 +105,3 @@ class PedidoService:
     def cancelar(self, pedido_id: int) -> PedidoResponse:
         """DELETE /pedidos/{id}: cancela el pedido (queda registrado como 'cancelado')."""
         return self.cambiar_estado(pedido_id, EstadoPedido.CANCELADO)
-
-
-def get_pedido_service(db: Session = Depends(get_db)) -> PedidoService:
-    return PedidoService(
-        repo=PedidoSQLRepository(db),
-        cuentas=CuentaSQLRepository(db),
-        platillos=PlatilloSQLRepository(db),
-    )

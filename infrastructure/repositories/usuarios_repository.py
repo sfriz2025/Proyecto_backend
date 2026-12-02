@@ -151,9 +151,7 @@ class UsuarioSQLRepository:
         self._guardar()
         return True
 
-    def guardar_recuperacion(
-        self, usuario_id: int, jti_hash: str, expira_en: datetime
-    ) -> bool:
+    def guardar_recuperacion(self, usuario_id: int, jti_hash: str, expira_en: datetime) -> bool:
         ahora = datetime.now(timezone.utc)
         limite = ahora - timedelta(minutes=1)
         reciente = self.db.scalar(
@@ -201,9 +199,7 @@ class UsuarioSQLRepository:
                 return False
             fila.solicitada_en = ahora
         else:
-            self.db.add(
-                LimiteRecuperacionModel(correo_hash=correo_hash, solicitada_en=ahora)
-            )
+            self.db.add(LimiteRecuperacionModel(correo_hash=correo_hash, solicitada_en=ahora))
         self._guardar()
         return True
 
@@ -220,7 +216,9 @@ class UsuarioSQLRepository:
             )
             .with_for_update()
         )
-        if permiso is None or self._normalizar_fecha(permiso.expira_en) <= self._normalizar_fecha(ahora):
+        if permiso is None or self._normalizar_fecha(permiso.expira_en) <= self._normalizar_fecha(
+            ahora
+        ):
             self.db.rollback()
             return False
 
@@ -268,9 +266,11 @@ class UsuarioSQLRepository:
             self.db.rollback()
             raise
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se guarda la parte de autenticación que debe persistir en la base.
 # => Registro guarda cuenta y usuario juntos. Refresh registra el nuevo hash y revoca el anterior.
-# => Restablecer consume el permiso, guarda la nueva contraseña como hash e invalida las credenciales previas.
+# => Restablecer consume el permiso, guarda la nueva contraseña como hash e invalida las
+# credenciales previas.

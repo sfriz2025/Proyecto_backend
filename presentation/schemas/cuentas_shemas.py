@@ -21,7 +21,20 @@ class CuentaUpdate(BaseModel):
 
 
 class CuentaResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "nombre_titular": "Camila Rojas",
+                    "correo": "camila@correo.cl",
+                    "presupuesto_mensual": 150000.0,
+                    "fecha_creacion": "2026-12-01T10:00:00",
+                }
+            ]
+        },
+    )
 
     id: int
     nombre_titular: str
@@ -31,6 +44,19 @@ class CuentaResponse(BaseModel):
 
 
 class ResumenCuentaResponse(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "cuenta_id": 1,
+                    "presupuesto_mensual": 150000.0,
+                    "gasto_mes": 25500.0,
+                    "disponible": 124500.0,
+                }
+            ]
+        }
+    )
+
     cuenta_id: int
     presupuesto_mensual: float
     gasto_mes: float

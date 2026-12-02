@@ -22,8 +22,10 @@ class CuentaModel(Base):
 
     pedidos: Mapped[list["PedidoModel"]] = relationship(back_populates="cuenta")
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Acá se define la tabla que guarda el nombre, el correo y el presupuesto de cada cuenta.
-# => El correo es único y la relación pedidos permite asociar los pedidos que pertenecen a la cuenta.
+# => El correo es único y la relación pedidos permite asociar los pedidos que pertenecen a la
+# cuenta.

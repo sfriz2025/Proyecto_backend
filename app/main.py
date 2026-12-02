@@ -5,8 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from core.errors import registrar_manejadores
-from presentation.routers import Platillos, Producto, auth, cuentas, pedidos
 from infrastructure.security.config import CORS_ORIGINS
+from presentation.routers import Platillos, Producto, auth, cuentas, pedidos
 
 app = FastAPI(
     title="FoodCart API",

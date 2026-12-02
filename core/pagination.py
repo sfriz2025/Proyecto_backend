@@ -1,4 +1,5 @@
 """Ayudas comunes para filtrar -> ordenar -> paginar (sección 5.5 de la pauta)."""
+
 from math import ceil
 from typing import Any, Dict, Generic, List, Sequence, TypeVar
 
@@ -27,7 +28,7 @@ def ordenar(elementos: Sequence[T], campo: str, direccion: str) -> List[T]:
 def paginar(elementos: Sequence[T], pagina: int, limite: int) -> List[T]:
     """`pagina` parte en 1."""
     inicio = (pagina - 1) * limite
-    return list(elementos[inicio:inicio + limite])
+    return list(elementos[inicio : inicio + limite])
 
 
 def construir_pagina(items: list, total: int, pagina: int, limite: int) -> Dict[str, Any]:

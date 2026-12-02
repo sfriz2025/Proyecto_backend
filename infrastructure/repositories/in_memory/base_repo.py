@@ -4,7 +4,10 @@ T = TypeVar("T")
 
 
 class InMemoryRepository(Generic[T]):
-    """Almacenamiento en memoria con ID autoincremental. Las entidades deben tener el atributo `id`."""
+    class InMemoryRepository(Generic[T]):
+        """Almacenamiento en memoria con ID autoincremental.
+        Las entidades deben tener el atributo `id`.
+        """
 
     def __init__(self) -> None:
         self._items: Dict[int, T] = {}

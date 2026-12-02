@@ -17,7 +17,23 @@ class PedidoEstadoUpdate(BaseModel):
 
 
 class PedidoResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "cuenta_id": 1,
+                    "platillo_id": 1,
+                    "modalidad": "restaurante",
+                    "cantidad": 2,
+                    "estado": "pendiente",
+                    "fecha": "2026-12-01T13:30:00",
+                    "total": 17000.0,
+                }
+            ]
+        },
+    )
 
     id: int
     cuenta_id: int

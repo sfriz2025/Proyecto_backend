@@ -2,17 +2,22 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
+from application.services.cuentas_services import CuentaService
+from application.services.dtos.cuentas_query_dto import CuentaQuery
 from core.errors import ErrorResponse, ForbiddenError
 from core.pagination import Pagina
+from presentation.dependencies import (
+    UsuarioActual,
+    get_cuenta_service,
+    get_usuario_actual,
+    requiere_rol,
+)
 from presentation.schemas.cuentas_shemas import (
     CuentaCreate,
     CuentaResponse,
     CuentaUpdate,
     ResumenCuentaResponse,
 )
-from application.services.cuentas_services import CuentaService, get_cuenta_service
-from application.services.dtos.cuentas_query_dto import CuentaQuery
-from presentation.dependencies import UsuarioActual, get_usuario_actual, requiere_rol
 
 router = APIRouter(prefix="/cuentas", tags=["Cuentas"])
 
@@ -33,7 +38,9 @@ R403 = {403: {"model": ErrorResponse, "description": "Permiso insuficiente"}}
 )
 def listar_cuentas(
     nombre: Optional[str] = Query(None, description="Texto contenido en el nombre del titular"),
-    ordenar_por: Literal["id", "nombre_titular", "presupuesto_mensual", "fecha_creacion"] = Query("id"),
+    ordenar_por: Literal["id", "nombre_titular", "presupuesto_mensual", "fecha_creacion"] = Query(
+        "id"
+    ),
     direccion: Literal["asc", "desc"] = Query("asc"),
     pagina: int = Query(1, ge=1),
     limite: int = Query(10, ge=1, le=100),
@@ -91,8 +98,6 @@ def resumen_cuenta(
     return service.resumen(cuenta_id)
 
 
-# Cata, el cliente puede consultar su propia cuenta. Solo admin puede modificarla.
-# => La dependencia devuelve 403 si un cliente intenta enviar este PATCH.
 @router.patch(
     "/{cuenta_id}",
     response_model=CuentaResponse,

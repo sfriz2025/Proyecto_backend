@@ -24,9 +24,11 @@ class UsuarioModel(Base):
     # El valor cambia al restablecer la contraseña para invalidar los access JWT previos.
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # El usuario tiene una cuenta asociada en la que vive el perfil.
 # => usuarios guarda el hash de contraseña, el rol, el bloqueo y token_version.
-# => Al usar /auth/me, la API consulta el perfil y el rol actual. Al restablecer la contraseña aumenta la versión.
+# => Al usar /auth/me, la API consulta el perfil y el rol actual. Al restablecer la contraseña
+# aumenta la versión.

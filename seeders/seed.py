@@ -26,9 +26,7 @@ def seed() -> None:
         ]
         cuentas: dict[str, CuentaModel] = {}
         for datos in cuentas_demo:
-            cuenta = db.scalar(
-                select(CuentaModel).where(CuentaModel.correo == datos["correo"])
-            )
+            cuenta = db.scalar(select(CuentaModel).where(CuentaModel.correo == datos["correo"]))
             if cuenta is None:
                 cuenta = CuentaModel(**datos, fecha_creacion=datetime.now())
                 db.add(cuenta)
@@ -135,4 +133,5 @@ if __name__ == "__main__":
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Este script prepara datos con los que podemos explicar la API en la demo.
-# => Carga cuentas de ejemplo, platillos, ingredientes y pedidos. Las cuentas del seeder son perfiles de ejemplo.
+# => Carga cuentas de ejemplo, platillos, ingredientes y pedidos. Las cuentas del seeder son
+# perfiles de ejemplo.

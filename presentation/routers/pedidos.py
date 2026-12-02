@@ -2,13 +2,22 @@ from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Path, Query, status
 
+from application.services.dtos.pedidos_query_dto import PedidoQuery
+from application.services.pedidos_services import PedidoService
 from core.errors import ErrorResponse, ForbiddenError
 from core.pagination import Pagina
 from domain.pedidos_domain import EstadoPedido
-from presentation.schemas.pedidos_shemas import PedidoCreate, PedidoEstadoUpdate, PedidoResponse
-from application.services.dtos.pedidos_query_dto import PedidoQuery
-from application.services.pedidos_services import PedidoService, get_pedido_service
-from presentation.dependencies import UsuarioActual, get_usuario_actual, requiere_rol
+from presentation.dependencies import (
+    UsuarioActual,
+    get_pedido_service,
+    get_usuario_actual,
+    requiere_rol,
+)
+from presentation.schemas.pedidos_shemas import (
+    PedidoCreate,
+    PedidoEstadoUpdate,
+    PedidoResponse,
+)
 
 router = APIRouter(prefix="/pedidos", tags=["Pedidos"])
 
@@ -41,8 +50,6 @@ def listar_pedidos(
     return service.listar(PedidoQuery(estado, cuenta_id, ordenar_por, direccion, pagina, limite))
 
 
-# Cata, el cliente consulta sus pedidos y admin realiza las operaciones de escritura.
-# => POST, PATCH y DELETE comprueban el rol antes de llamar al servicio.
 @router.post(
     "",
     response_model=PedidoResponse,
@@ -85,7 +92,10 @@ def obtener_pedido(
     response_model=PedidoResponse,
     summary="Cambiar estado del pedido",
     dependencies=[Depends(requiere_rol("admin"))],
-    description="Flujo permitido: pendiente → confirmado → entregado. Se puede cancelar desde pendiente o confirmado.",
+    description=(
+        "Flujo permitido: pendiente → confirmado → entregado. "
+        "Se puede cancelar desde pendiente o confirmado."
+    ),
     responses={**R400, **R401, **R403, **R404, **R422},
 )
 def cambiar_estado_pedido(
@@ -101,7 +111,10 @@ def cambiar_estado_pedido(
     response_model=PedidoResponse,
     summary="Cancelar pedido",
     dependencies=[Depends(requiere_rol("admin"))],
-    description="Cancela el pedido (queda registrado como 'cancelado'). Solo si está pendiente o confirmado.",
+    description=(
+        "Cancela el pedido (queda registrado como 'cancelado'). "
+        "Solo si está pendiente o confirmado."
+    ),
     responses={**R400, **R401, **R403, **R404, **R422},
 )
 def cancelar_pedido(

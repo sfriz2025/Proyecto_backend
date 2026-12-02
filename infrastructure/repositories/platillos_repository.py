@@ -1,7 +1,6 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-
 from domain.platillos_domain import Platillo
 from infrastructure.mappers.platillo_mapper import (
     platillo_a_dominio,
@@ -96,8 +95,36 @@ class PlatilloSQLRepository:
 
         return True
 
+    def listar(
+        self,
+        categoria: str | None,
+        ordenar_por: str,
+        direccion: str,
+        pagina: int,
+        limite: int,
+    ) -> tuple[list[Platillo], int]:
+        stmt = select(PlatilloModel).where(PlatilloModel.activo.is_(True))
+        count_stmt = (
+            select(func.count()).select_from(PlatilloModel).where(PlatilloModel.activo.is_(True))
+        )
+        if categoria:
+            filtro = func.lower(PlatilloModel.categoria) == categoria.strip().lower()
+            stmt = stmt.where(filtro)
+            count_stmt = count_stmt.where(filtro)
+
+        total = self.db.scalar(count_stmt) or 0
+        columna = getattr(PlatilloModel, ordenar_por)
+        if ordenar_por == "nombre":
+            columna = func.lower(columna)
+        stmt = stmt.order_by(columna.desc() if direccion == "desc" else columna.asc())
+        stmt = stmt.offset((pagina - 1) * limite).limit(limite)
+        modelos = self.db.scalars(stmt).all()
+        return [platillo_a_dominio(modelo) for modelo in modelos], total
+
+
 # ----------------------------------------
 # ANOTACIONES | para Cata
 # ----------------------------------------
 # Cuando se pide el catálogo, el repositorio trae los platillos activos de la base de datos.
-# => El servicio que atiende GET /platillos aplica filtros, orden y paginación después de recibirlos.
+# => El servicio que atiende GET /platillos aplica filtros, orden y paginación después de
+# recibirlos.
